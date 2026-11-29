@@ -123,21 +123,21 @@ echo "SUCCESS: autotools build succeeded"
 
     return script,"Autotools make and install"
 
-def autotools_configure( **kwargs : Any ) -> Optional[str]:
-    output : OutputDict = start_test_stage( "configure",**kwargs )
-    retval : Optional[str] = get_value_from_loaded(
-        autotools_configure_script,[ "",get_dir_names(**kwargs) ],
-        **{ **kwargs,**output, } )
-    success,failure = end_test_stage( [],[],output,**kwargs )
-    return retval
+# def autotools_configure( **kwargs : Any ) -> Optional[str]:
+#     output : OutputDict = start_test_stage( "configure",**kwargs )
+#     retval : Optional[str] = get_value_from_loaded(
+#         autotools_configure_script,[ "",get_dir_names(**kwargs) ],
+#         **{ **kwargs,**output, } )
+#     success,failure = end_test_stage( [],[],output,**kwargs )
+#     return retval
 
-def autotools_build( **kwargs : Any ) ->Optional[str]:
-    if nonzero_keyword("noinstall",**kwargs):
-        return "No installation needed"
-    output : OutputDict = \
-        start_test_stage( "build",**kwargs )
-    retval : Optional[str] = get_value_from_loaded(
-        autotools_build_script,[ "",get_dir_names(**kwargs) ],
-        **{ **kwargs,**output, } )
-    success,failure = end_test_stage( [],[],output,**kwargs )
-    return retval
+# def autotools_build( **kwargs : Any ) ->Optional[str]:
+#     if nonzero_keyword("noinstall",**kwargs):
+#         return "No installation needed"
+#     output : OutputDict = \
+#         start_test_stage( "build",**kwargs )
+#     retval : Optional[str] = get_value_from_loaded(
+#         autotools_build_script,[ "",get_dir_names(**kwargs) ],
+#         **{ **kwargs,**output, } )
+#     success,failure = end_test_stage( [],[],output,**kwargs )
+#     return retval

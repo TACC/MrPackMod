@@ -35,11 +35,17 @@ def scons_configure_script( pmakedirs : tuple[str,dict[str,Any]],**kwargs : dict
         flags = f" {flags}"
     else: flags = ""
     configurescript : str = f"""
+pythonextrapath=/scratch/00434/eijkhout/installation/scons/installation-scons-4.9.1-stampede3-gcc13.2.0
 echo "Test for Scons module"
-PYTHONPATH=/scratch/00434/eijkhout/installation/scons/installation-scons-4.9.1-stampede3-gcc13.2.0 python3 -c "import SCons"
+echo " .. using extra path <<${{pythonextrapath}}>>"
+PYTHONPATH=${{pythonextrapath}} \
+    python3 -c "import SCons"
 report_success_failure "python can load SCons" "python could not load SCons module"
-python3 -c "from SCons.Script.Main import main"
-report_success_failure "python can load scons script main" "python could not load scons module script main"
+PYTHONPATH=${{pythonextrapath}} \
+    python3 -c "from SCons.Script.Main import main"
+report_success_failure \
+    "python can load scons script main" \
+    "python could not load scons module script main"
 
 echo -e "\\nCheck validity of scons:\\n$(which scons)\\nuses:\\n$( head -1 $(which scons) )\\nand python is:\\n$(which python3)"
 
@@ -54,7 +60,7 @@ else
         rm -f {package}.conf
     fi
     echo "scons=$(which scons)"
-    PYTHONPATH=/scratch/00434/eijkhout/installation/scons/installation-scons-4.11.1-stampede3-gcc13.2.0/:${{PYTHONPATH}} \
+    PYTHONPATH=${{pythonextrapath}} \
     scons \
         build env_vars=all \
         CC=${{TACC_CC}} CXX=${{TACC_CXX}} FORTRAN=${{TACC_FC}} \
@@ -90,21 +96,21 @@ cd {subdir}
 
     return script,"Scons make and install"
 
-def scons_configure( **kwargs : Any ) -> Optional[str]:
-    output : OutputDict = start_test_stage( "configure",**kwargs )
-    retval : Optional[str] = get_value_from_loaded(
-        scons_configure_script,[ "",get_dir_names(**kwargs) ],
-        **{ **kwargs,**output, } )
-    success,failure = end_test_stage( [],[],output,**kwargs )
-    return retval
+# def scons_configure( **kwargs : Any ) -> Optional[str]:
+#     output : OutputDict = start_test_stage( "configure",**kwargs )
+#     retval : Optional[str] = get_value_from_loaded(
+#         scons_configure_script,[ "",get_dir_names(**kwargs) ],
+#         **{ **kwargs,**output, } )
+#     success,failure = end_test_stage( [],[],output,**kwargs )
+#     return retval
 
-def scons_build( **kwargs : Any ) ->Optional[str]:
-    if nonzero_keyword("noinstall",**kwargs):
-        return "No installation needed"
-    output : OutputDict = \
-        start_test_stage( "build",**kwargs )
-    retval : Optional[str] = get_value_from_loaded(
-        scons_build_script,[ "",get_dir_names(**kwargs) ],
-        **{ **kwargs,**output, } )
-    success,failure = end_test_stage( [],[],output,**kwargs )
-    return retval
+# def scons_build( **kwargs : Any ) ->Optional[str]:
+#     if nonzero_keyword("noinstall",**kwargs):
+#         return "No installation needed"
+#     output : OutputDict = \
+#         start_test_stage( "build",**kwargs )
+#     retval : Optional[str] = get_value_from_loaded(
+#         scons_build_script,[ "",get_dir_names(**kwargs) ],
+#         **{ **kwargs,**output, } )
+#     success,failure = end_test_stage( [],[],output,**kwargs )
+#     return retval

@@ -210,24 +210,24 @@ fi
 """
     return prescript
 
-def cmake_configure( **kwargs: Any ) -> Optional[str]:
-    if re.match( "FAILURE", ( properness := test_proper_prerequisites( **kwargs ) ) ):
-        error_abort( f"Can not configure due to:\n{properness}",**kwargs )
-    output : OutputDict = \
-        start_test_stage( "cmake configure",**kwargs, )
-    retval : Optional[str] = get_value_from_loaded(
-        cmake_configure_script,[ "",get_dir_names(**kwargs) ],
-        **{ **kwargs,**output, } )
-    success,failure = end_test_stage( [],[],output,**kwargs )
-    return retval
+# def cmake_configure( **kwargs: Any ) -> Optional[str]:
+#     if re.match( "FAILURE", ( properness := test_proper_prerequisites( **kwargs ) ) ):
+#         error_abort( f"Can not configure due to:\n{properness}",**kwargs )
+#     output : OutputDict = \
+#         start_test_stage( "cmake configure",**kwargs, )
+#     retval : Optional[str] = get_value_from_loaded(
+#         cmake_configure_script,[ "",get_dir_names(**kwargs) ],
+#         **{ **kwargs,**output, } )
+#     success,failure = end_test_stage( [],[],output,**kwargs )
+#     return retval
 
-def cmake_build( **kwargs: Any ) -> Optional[str]:
-    if nonzero_keyword("noinstall",**kwargs):
-        return "No installation needed"
-    output : OutputDict = \
-        start_test_stage( "cmake build",**kwargs, )
-    retval : Optional[str] = get_value_from_loaded(
-        cmake_build_script,[ "",get_dir_names(**kwargs) ],
-        **{ **kwargs,**output, } )
-    success,failure = end_test_stage( [],[],output,**kwargs )
-    return retval
+# def cmake_build( **kwargs: Any ) -> Optional[str]:
+#     if nonzero_keyword("noinstall",**kwargs):
+#         return "No installation needed"
+#     output : OutputDict = \
+#         start_test_stage( "cmake build",**kwargs, )
+#     retval : Optional[str] = get_value_from_loaded(
+#         cmake_build_script,[ "",get_dir_names(**kwargs) ],
+#         **{ **kwargs,**output, } )
+#     success,failure = end_test_stage( [],[],output,**kwargs )
+#     return retval

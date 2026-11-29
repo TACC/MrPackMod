@@ -7,6 +7,7 @@
 ################################################################
 
 import os
+import re
 import stat
 from typing import Any, Optional
 
@@ -15,12 +16,13 @@ from MrPackMod.basics  import echo_string,trace_string,error_abort,\
 from MrPackMod.names import modulefile_path,module_name_and_version,\
     DirNamesDict,prefixdir_name,get_dir_names
 from MrPackMod.process import get_value_from_loaded
-from MrPackMod.testing import start_test_stage,end_test_stage,OutputDict
+from MrPackMod.testing import start_test_stage,end_test_stage,OutputDict,\
+    test_proper_prerequisites
 
-from MrPackMod.install_cmake     import cmake_configure,cmake_build
-from MrPackMod.install_autotools import autotools_configure,autotools_build
+from MrPackMod.install_cmake     import cmake_configure_script,cmake_build_script
+from MrPackMod.install_autotools import autotools_configure_script,autotools_build_script
 from MrPackMod.install_meson     import meson_configure,meson_build
-from MrPackMod.install_scons     import scons_configure,scons_build
+from MrPackMod.install_scons     import scons_configure_script,scons_build_script
 from MrPackMod.install_make      import make_configure,make_build
 from MrPackMod.install_pip       import pip_configure,pip_build
 from MrPackMod.install_petsc     import petsc_configure,petsc_build
@@ -154,3 +156,26 @@ def public_module( **kwargs: Any ) -> None:
     modulefilepath,_ = modulefile_path( **kwargs )
     trace_string( f"Chmod rx modulefilepath={modulefilepath}",**kwargs )
     recursive_rx(modulefilepath)
+
+def general_configure( system : str,script : Any,**kwargs: Any ) -> Optional[str]:
+    if re.match( "FAILURE", ( properness := test_proper_prerequisites( **kwargs ) ) ):
+        error_abort( f"Can not configure due to:\n{properness}",**kwargs )
+    output : OutputDict = \
+        start_test_stage( f"{system} configure",**kwargs, )
+    retval : Optional[str] = get_value_from_loaded(
+        script,[ "",get_dir_names(**kwargs) ],
+        **{ **kwargs,**output, } )
+    success,failure = end_test_stage( [],[],output,**kwargs )
+    return retval
+
+def general_build( system : str,script : Any,**kwargs: Any ) -> Optional[str]:
+    if nonzero_keyword("noinstall",**kwargs):
+        return "No installation needed"
+    output : OutputDict = \
+        start_test_stage( f"{system} build",**kwargs, )
+    retval : Optional[str] = get_value_from_loaded(
+        script,[ "",get_dir_names(**kwargs) ],
+        **{ **kwargs,**output, } )
+    success,failure = end_test_stage( [],[],output,**kwargs )
+    return retval
+    
