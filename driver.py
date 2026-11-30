@@ -278,6 +278,7 @@ def configure_action( **kwargs : Any ) -> Optional[str]:
         "cmake":install.cmake_configure_script,
         "autotools":install.autotools_configure_script,
         "make":install.make_configure_script,
+        "meson":install.meson_configure_script,
         "pip":install.pip_configure_script,
         "scons":install.scons_configure_script,
     }
@@ -285,7 +286,7 @@ def configure_action( **kwargs : Any ) -> Optional[str]:
         return install.general_configure( system,scripts[system],**kwargs )
     elif system == "petsc":
         return install.petsc_configure( **kwargs )
-    else: raise Exception( f"Can only configure for cmake/autotools/make/petsc/pip/scons, not: {system}" )
+    else: raise Exception( f"Can only configure for {scripts.keys()}, not: {system}" )
 
 def build_action( **kwargs : Any ) -> Optional[str]:
     if ( system := kwargs.get("BUILDSYSTEM") ) is None:
@@ -295,6 +296,7 @@ def build_action( **kwargs : Any ) -> Optional[str]:
         "cmake":install.cmake_build_script,
         "autotools":install.autotools_build_script,
         "make":install.make_build_script,
+        "meson":install.meson_build_script,
         "pip":install.pip_build_script,
         "scons":install.scons_build_script,
     }
@@ -303,7 +305,7 @@ def build_action( **kwargs : Any ) -> Optional[str]:
     elif system == "petsc":
         return install.petsc_build( **kwargs )
     else: raise Exception\
-        ( f"Can only build for cmake/autotools/make/petsc/pip/scons, not: {system}" )
+        ( f"Can only build for {scripts.keys()} not: {system}" )
 
 def prerequisites_action( **kwargs : Any ) -> None:
     return
