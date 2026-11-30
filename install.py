@@ -21,10 +21,10 @@ from MrPackMod.testing import start_test_stage,end_test_stage,OutputDict,\
 
 from MrPackMod.install_cmake     import cmake_configure_script,cmake_build_script
 from MrPackMod.install_autotools import autotools_configure_script,autotools_build_script
-from MrPackMod.install_meson     import meson_configure,meson_build
+from MrPackMod.install_meson     import meson_configure_script,meson_build_script
 from MrPackMod.install_scons     import scons_configure_script,scons_build_script
-from MrPackMod.install_make      import make_configure,make_build
-from MrPackMod.install_pip       import pip_configure,pip_build
+from MrPackMod.install_make      import make_configure_script,make_build_script
+from MrPackMod.install_pip       import pip_configure_script,pip_build_script
 from MrPackMod.install_petsc     import petsc_configure,petsc_build
 
 ################################################################

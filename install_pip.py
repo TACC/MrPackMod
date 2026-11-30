@@ -20,18 +20,19 @@ def pip_configure_script( dummy : list[str],**kwargs : Any ) -> tuple[str,str]:
     script : str = "echo SUCCESS: pip configure is noop"
     return script,"Pip configuring"
 
-def pip_configure( **kwargs : Any ) -> Optional[str]:
-    output : OutputDict = \
-        start_test_stage( "configure",**kwargs )
-    retval : Optional[str] = get_value_from_loaded(
-        pip_configure_script,[],**kwargs,**output )
-    success,failure = end_test_stage( [],[],output,**kwargs )
-    return retval
+# def pip_configure( **kwargs : Any ) -> Optional[str]:
+#     output : OutputDict = \
+#         start_test_stage( "configure",**kwargs )
+#     retval : Optional[str] = get_value_from_loaded(
+#         pip_configure_script,[],**kwargs,**output )
+#     success,failure = end_test_stage( [],[],output,**kwargs )
+#     return retval
 
-def pip_build_script( srcpfx : list[str],**kwargs : Any ) -> tuple[str,str]:
-    print( f"dirs arg : {srcpfx}" )
-    srcdir    = srcpfx["srcdir"]
-    prefixdir = srcpfx["prefixdir"]
+def pip_build_script( pcmakedirs : tuple[str,DirNamesDict],
+                      **kwargs : dict[str,Any] ) -> tuple[str,str]:
+    _,dirnames = pcmakedirs
+    srcdir = dirnames["srcdir"]; prefixdir = dirnames["prefixdir"]
+
     if ( pip := kwargs.get("PIP") ) is None \
         and ( pip := os.getenv("PIP") ) is None:
         pip = "pip3"
@@ -50,11 +51,11 @@ echo -e "contents:\n$( ls {prefixdir} )"
 """
     return script,"Pip build install"
 
-def pip_build( **kwargs : Any ) -> Optional[str]:
-    output : OutputDict = \
-        start_test_stage( "build",**kwargs )
-    retval : Optional[str] = get_value_from_loaded(
-        pip_build_script,get_dir_names(**kwargs),
-        **{ **kwargs,**output } )
-    success,failure = end_test_stage( [],[],output,**kwargs )
-    return retval
+# def pip_build( **kwargs : Any ) -> Optional[str]:
+#     output : OutputDict = \
+#         start_test_stage( "build",**kwargs )
+#     retval : Optional[str] = get_value_from_loaded(
+#         pip_build_script,get_dir_names(**kwargs),
+#         **{ **kwargs,**output } )
+#     success,failure = end_test_stage( [],[],output,**kwargs )
+#     return retval

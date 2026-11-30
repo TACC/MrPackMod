@@ -277,18 +277,14 @@ def configure_action( **kwargs : Any ) -> Optional[str]:
     scripts : dict[str,Any] = {
         "cmake":install.cmake_configure_script,
         "autotools":install.autotools_configure_script,
+        "make":install.make_configure_script,
+        "pip":install.pip_configure_script,
         "scons":install.scons_configure_script,
     }
-    if system in [ "cmake", "autotools", "scons", ]:
+    if system in [ "cmake", "autotools", "make", "meson", "pip", "scons", ]:
         return install.general_configure( system,scripts[system],**kwargs )
-    elif system == "make":
-        return install.make_configure( **kwargs )
-    elif system == "meson":
-        return install.meson_configure( **kwargs )
     elif system == "petsc":
         return install.petsc_configure( **kwargs )
-    elif system == "pip":
-        return install.pip_configure( **kwargs )
     else: raise Exception( f"Can only configure for cmake/autotools/make/petsc/pip/scons, not: {system}" )
 
 def build_action( **kwargs : Any ) -> Optional[str]:
@@ -298,18 +294,14 @@ def build_action( **kwargs : Any ) -> Optional[str]:
     scripts : dict[str,Any] = {
         "cmake":install.cmake_build_script,
         "autotools":install.autotools_build_script,
+        "make":install.make_build_script,
+        "pip":install.pip_build_script,
         "scons":install.scons_build_script,
     }
-    if system in [ "cmake", "autotools", "scons", ]:
+    if system in [ "cmake", "autotools", "make", "meson", "pip", "scons", ]:
         return install.general_build( system,scripts[system],**kwargs )
-    elif system == "make":
-        return install.make_build( **kwargs )
-    elif system == "meson":
-        return install.meson_build( **kwargs )
     elif system == "petsc":
         return install.petsc_build( **kwargs )
-    elif system == "pip":
-        return install.pip_build( **kwargs )
     else: raise Exception\
         ( f"Can only build for cmake/autotools/make/petsc/pip/scons, not: {system}" )
 

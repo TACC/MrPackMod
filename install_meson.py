@@ -82,24 +82,24 @@ cd {subdir}
 
     return script,"Meson make and install"
 
-def meson_configure( **kwargs: Any ) -> Optional[str]:
-    if re.match( "FAILURE", ( properness := test_proper_prerequisites( **kwargs ) ) ):
-        error_abort( f"Can not configure due to:\n{properness}",**kwargs )
-    output : OutputDict = \
-        start_test_stage( "meson configure",**kwargs, )
-    retval : Optional[str] = get_value_from_loaded(
-        meson_configure_script,[ "",get_dir_names(**kwargs) ],
-        **{ **kwargs,**output, } )
-    success,failure = end_test_stage( [],[],output,**kwargs )
-    return retval
+# def meson_configure( **kwargs: Any ) -> Optional[str]:
+#     if re.match( "FAILURE", ( properness := test_proper_prerequisites( **kwargs ) ) ):
+#         error_abort( f"Can not configure due to:\n{properness}",**kwargs )
+#     output : OutputDict = \
+#         start_test_stage( "meson configure",**kwargs, )
+#     retval : Optional[str] = get_value_from_loaded(
+#         meson_configure_script,[ "",get_dir_names(**kwargs) ],
+#         **{ **kwargs,**output, } )
+#     success,failure = end_test_stage( [],[],output,**kwargs )
+#     return retval
 
-def meson_build( **kwargs: Any ) -> Optional[str]:
-    if nonzero_keyword("noinstall",**kwargs):
-        return "No installation needed"
-    output : OutputDict = \
-        start_test_stage( "meson build",**kwargs, )
-    retval : Optional[str] = get_value_from_loaded(
-        meson_build_script,[ "",get_dir_names(**kwargs) ],
-        **{ **kwargs,**output, } )
-    success,failure = end_test_stage( [],[],output,**kwargs )
-    return retval
+# def meson_build( **kwargs: Any ) -> Optional[str]:
+#     if nonzero_keyword("noinstall",**kwargs):
+#         return "No installation needed"
+#     output : OutputDict = \
+#         start_test_stage( "meson build",**kwargs, )
+#     retval : Optional[str] = get_value_from_loaded(
+#         meson_build_script,[ "",get_dir_names(**kwargs) ],
+#         **{ **kwargs,**output, } )
+#     success,failure = end_test_stage( [],[],output,**kwargs )
+#     return retval

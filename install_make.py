@@ -50,15 +50,15 @@ report_success_failure "premake succeeded" "premake failed"
         """
     return script,"Make setup"
 
-def make_configure( **kwargs : Any ) -> Optional[str]:
-    output : OutputDict = \
-        start_test_stage(
-            "configure", **kwargs )
-    #**{ **kwargs,"title":"make configure", } )
-    retval : Optional[str] = get_value_from_loaded(
-        make_configure_script,[],**kwargs,**output )
-    success,failure = end_test_stage( [],[],output,**kwargs )
-    return retval
+# def make_configure( **kwargs : Any ) -> Optional[str]:
+#     output : OutputDict = \
+#         start_test_stage(
+#             "configure", **kwargs )
+#     #**{ **kwargs,"title":"make configure", } )
+#     retval : Optional[str] = get_value_from_loaded(
+#         make_configure_script,[],**kwargs,**output )
+#     success,failure = end_test_stage( [],[],output,**kwargs )
+#     return retval
 
 def make_build_install_script( pmakedirs : tuple[str,DirNamesDict],
                        **kwargs : dict[str,Any] ) -> tuple[str,str]:
@@ -89,11 +89,11 @@ report_success_failure "make succeeded" "make failed"
 
     return script,"Make build install"
 
-def make_build( **kwargs : Any ) -> Optional[str]:
-    output : OutputDict = \
-        start_test_stage( "build",**kwargs )
-    retval : Optional[str] = get_value_from_loaded(
-        make_build_install_script,[ "",get_dir_names(**kwargs) ],
-        **kwargs,**output )
-    success,failure = end_test_stage( [],[],output,**kwargs )
-    return retval
+# def make_build( **kwargs : Any ) -> Optional[str]:
+#     output : OutputDict = \
+#         start_test_stage( "build",**kwargs )
+#     retval : Optional[str] = get_value_from_loaded(
+#         make_build_install_script,[ "",get_dir_names(**kwargs) ],
+#         **kwargs,**output )
+#     success,failure = end_test_stage( [],[],output,**kwargs )
+#     return retval
