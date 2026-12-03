@@ -545,15 +545,19 @@ def run_script( dirnamesl : tuple[str,DirNamesDict,str,str],**kwargs : Any ) -> 
 
     script : str = ""
     # where do we run?
-    rundir : str = dirnames.get("builddir","build")
-    script += f"""
+    if ( rundir := dirnames.get("builddir") ) is not None:
+        script += f"""
 if [ ! -d "{rundir}" ] ; then
     echo "FAILURE: rundir does not exist: <<{rundir}>> in pwd=<<$(pwd)>>"
     exit 1
 fi
 cd {rundir}
 echo "Running in rundir={rundir} full path=$( pwd )"
-    """
+"""
+    else:
+        script += f"""
+echo "Running in $( pwd )"
+"""
 
     # what do we run?
     #  - prefix is empty for runing along path

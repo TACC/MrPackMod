@@ -110,7 +110,11 @@ def clone_from_url( **kwargs: Any ) -> None:
     if os.path.exists( f"{gitdir_local}" ):
         trace_string( f" .. removing previous clone f{gitdir_local}",**kwargs )
         process_execute( f"rm -rf {gitdir_local}",**kwargs )
-    process_execute( f"git clone {url} {gitdir_local}",**kwargs )
+    if kwargs.get("SUBMODULE") is not None:
+        trace_string( " .. cloning recursively",**kwargs )
+        process_execute( f"git clone --recursive {url} {gitdir_local}",**kwargs )
+    else:
+        process_execute( f"git clone {url} {gitdir_local}",**kwargs )
 
 def clone_pull_script( dummy : list[str],**kwargs : Any ) -> tuple[str,str]:
     if ( url := nonzero_keyword( "GITREPO",** kwargs ) ) is None:
@@ -131,7 +135,7 @@ if [ -d \"{gitdir_local}\" ] ; then
     echo \" .... removing previous clone f{gitdir_local}\"
     rm -rf {gitdir_local}
 fi
-git clone {url} {gitdir_local}
+git clone --recursive {url} {gitdir_local}
         """
     script += f"\ncd {gitdir_local} && git pull\n"
     if branch := nonzero_keyword( "BRANCH",**kwargs ):
