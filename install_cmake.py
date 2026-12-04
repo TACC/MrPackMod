@@ -171,12 +171,13 @@ def cmake_build_settings( **kwargs ) -> str:
     else: buildsharedlibs = "ON"
     return f""" -D BUILD_SHARED_LIBS={buildsharedlibs}  -D CMAKE_BUILD_TYPE={cmakebuildtype} """
 
-def cmake_paths_settings( dirnames : DirNamesDict,**kwargs ) -> str:
+def cmake_paths_settings( dirnames : DirNamesDict,**kwargs :dict[str,Any] ) -> str:
     srcdir    = dirnames["srcdir"]
     builddir  = dirnames["builddir"]
     prefixdir = dirnames["prefixdir"]
     if nonnull( source := kwargs.get("CMAKESUBDIR") ):
         effectivesrcdir : str = f"{srcdir}/{source}"
+        trace_string( f"Looking for CMakeLists.txt in {effectivesrcdir}",**kwargs )
     else: effectivesrcdir = srcdir
     if not os.path.isdir(effectivesrcdir):
         error_abort\
