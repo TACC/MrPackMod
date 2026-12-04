@@ -37,7 +37,6 @@ def add_new_dict_item(
     """
     newval = newval.strip('\n').strip(' ')
     # expansion has been done -- and possible prevented -- earlier
-    # VLE newval = remove_macros( newval,**config_dict )
     if ( newkey in additive_keys or assign in ["+=","*="] ) :
         if newkey in config_dict.keys() :
             if assign=="*=":
@@ -111,7 +110,7 @@ def process_total_line( line : str,configfile : str,
     # if `nowarn' is set, we can deal with undefined macros
     # we set `noexpand_macros' when reading .rc files
     if not kwargs.get("noexpand_macros",False):
-        line = remove_macros( line,**config_dict )
+        line = remove_macros( line,**{ **kwargs, **config_dict } )
         trace_string( f" .. expanded     : {line}",**{ **config_dict,**kwargs } )
     if re.match( r'exit',line )  : return "exit"
     if re.match( r'return',line ): return "return"

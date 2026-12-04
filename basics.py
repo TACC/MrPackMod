@@ -95,9 +95,10 @@ def remove_macros( string : str,**kwargs : dict[str,Any] ) -> str:
         macroname : str = found_one.groups()[0]
         trace_string( f" .. trying to expand macro: {macroname}",**kwargs )
         if ( macrovalue := kwargs.get(macroname) ) is not None:
+            trace_string( f" .. got {macroname} from keywords as {macrovalue}",**kwargs )
             string = re.sub( macro_search,str(macrovalue),string,1 )
         elif ( macrovalue := os.getenv(macroname) ) is not None:
-            trace_string( f"got {macroname} from env as {macrovalue}",**kwargs )
+            trace_string( f" .. got {macroname} from env as {macrovalue}",**kwargs )
             string = re.sub( macro_search,str(macrovalue),string )
         else:
             if nonzero_keyword( "nowarn",**kwargs ):

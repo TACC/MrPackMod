@@ -8,7 +8,7 @@ import os
 import re
 from typing import Any, Optional
 
-from MrPackMod.basics  import remove_macros,trace_string,\
+from MrPackMod.basics  import trace_string,\
     error_abort,nonnull,nonzero_keyword
 from MrPackMod.names   import get_dir_names,srcdir_name,DirNamesDict
 from MrPackMod.process import get_value_from_loaded
