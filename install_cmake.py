@@ -8,8 +8,8 @@ import os
 import re
 from typing import Any, Optional
 
-from MrPackMod.basics  import trace_string,\
-    error_abort,nonnull,nonzero_keyword
+from MrPackMod.basics  import trace_string,error_abort,nonnull,nonzero_keyword,\
+    remove_macros
 from MrPackMod.names   import get_dir_names,srcdir_name,DirNamesDict
 from MrPackMod.process import get_value_from_loaded
 from MrPackMod.scripts import nonzero_exports,nonzero_unsets
@@ -34,8 +34,10 @@ def cmake_configure_script( pcmakedirs : tuple[str,dict[str,Any]],
 
     # cmake
     cmake         = cmake_basic_command( **kwargs )
-    cmakeflags    = cmake_options( cmakeopts,**kwargs )
-    buildsettings = cmake_build_settings( **kwargs )
+    cmakeflags    = remove_macros( cmake_options( cmakeopts,**kwargs ),
+                                   **{ **kwargs,"stringtype":"cmakeflags" } )
+    buildsettings = remove_macros( cmake_build_settings( **kwargs ),
+                                   **{ **kwargs,"stringtype":"buildsettings"} )
 
     # set src, build, prefix
     pathsettings  = cmake_paths_settings( dirnames,**kwargs )

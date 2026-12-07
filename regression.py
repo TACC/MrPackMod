@@ -11,7 +11,7 @@ import shutil
 import sys
 from typing import Any,Optional,TypedDict
 
-from MrPackMod.basics  import clean_title,remove_macros,\
+from MrPackMod.basics  import clean_title,\
     echo_string,trace_string,echo_warning,trace_var,error_abort,\
     isnull,nonnull, nonzero_keyword,\
     line_strip_conditionals,create_dir,ModuleLoadStrategy

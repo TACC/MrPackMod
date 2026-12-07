@@ -109,7 +109,7 @@ def process_total_line( line : str,configfile : str,
     # detect and strip conditionals, return acceptability & line to process
     # if `nowarn' is set, we can deal with undefined macros
     # we set `noexpand_macros' when reading .rc files
-    if not kwargs.get("noexpand_macros",False):
+    if kwargs.get("noexpand_macros") is not None:
         line = remove_macros( line,**{ **kwargs, **config_dict } )
         trace_string( f" .. expanded     : {line}",**{ **config_dict,**kwargs } )
     if re.match( r'exit',line )  : return "exit"

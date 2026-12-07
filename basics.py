@@ -90,25 +90,30 @@ def unimplemented( var: str ) -> None:
 ##
 
 def remove_macros( string : str,**kwargs : dict[str,Any] ) -> str:
+    stringtype : str = f" ({st})" if ( st := kwargs.get("stringtype") ) else ""
+    trace_string( f"Removing macros from{stringtype}: <<{string}>>",**kwargs )
     macro_search = re.compile( r'\${([a-zA-Z0-9_-]+)}' )
     while found_one := re.search( macro_search,string ):
         macroname : str = found_one.groups()[0]
         trace_string( f" .. trying to expand macro: {macroname}",**kwargs )
         if ( macrovalue := kwargs.get(macroname) ) is not None:
             trace_string( f" .. got {macroname} from keywords as {macrovalue}",**kwargs )
-            string = re.sub( macro_search,str(macrovalue),string,1 )
+            string = re.sub( rf'\${{{macroname}}}',str(macrovalue),string,1 )
         elif ( macrovalue := os.getenv(macroname) ) is not None:
             trace_string( f" .. got {macroname} from env as {macrovalue}",**kwargs )
-            string = re.sub( macro_search,str(macrovalue),string )
+            string = re.sub( rf'\${{{macroname}}}',str(macrovalue),string,1 )
         else:
             if nonzero_keyword( "nowarn",**kwargs ):
                 # replace macro by its name.
                 # VLE maybe we should completely avoid this routine
                 # but then, this helps in `prerequisitesinstall'
+                trace_string( f" .. nowarn so bare replacement by: {macroname}",**kwargs )
                 string = re.sub( macro_search,macroname,string,1 )
             else:
                 error_abort( f"No replacement found for <<{macroname}>>",
                              **kwargs )
+        trace_string( f" .. after one replacement: <<{string}>>",**kwargs )
+    trace_string( f" .. final result: <<{string}>>",**kwargs )
     return string
 
 def clean_title( title : str,**kwargs : Any ) -> str:

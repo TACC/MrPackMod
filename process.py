@@ -12,7 +12,7 @@ import sys
 import traceback
 from typing import Any, Callable, IO, NoReturn, Optional, Tuple
 
-from MrPackMod.basics  import remove_macros,clean_title,derived_settings,\
+from MrPackMod.basics  import clean_title,derived_settings,\
     trace_string,echo_string,echo_warning,trace_var,\
     abort_on_zero_keyword,nonzero_keyword,zero_keyword,\
     ensure_dir,isnull,nonnull,error_abort,\
@@ -215,15 +215,14 @@ def get_value_from_loaded( script_function : Callable[ list[str],tuple[str,str] 
                            args : list[Any],**kwargs : Any ) -> Optional[str]:
     # Generate the meat of the script
     mainscript,scripttitle = script_function(args,**kwargs)
-    scripttitle = remove_macros( scripttitle,**kwargs )
+    # title can contain path macros like TACC_PACKAGE_LIB
+    scripttitle = clean_title( scripttitle,**kwargs )
 
     # Script location
     scriptsdir : str = abort_on_zero_keyword( "scriptsdir",**kwargs )
     ensure_dir(scriptsdir,**kwargs)
 
-    # title can contain path macros like TACC_PACKAGE_LIB
-    cleantitle = clean_title( scripttitle,**kwargs )
-    outputbase : str = f"{scriptsdir}/{cleantitle}"
+    outputbase : str = f"{scriptsdir}/{scripttitle}"
 
     # cobble together script
     scriptfilename : str = f"{outputbase}.sh"
@@ -231,7 +230,7 @@ def get_value_from_loaded( script_function : Callable[ list[str],tuple[str,str] 
 
     # make a script that outputs to explicit file & terminal
     write_script_file( scriptfilename,outputfilename,
-                       scripttitle,cleantitle,mainscript,**kwargs )
+                       scripttitle,scripttitle,mainscript,**kwargs )
     # not sure what this return value is. ignore?
     processvalue : str = process_execute_immediate(
         execute_execute_script( scriptfilename,outputfilename,**kwargs ),
