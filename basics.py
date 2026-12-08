@@ -112,7 +112,7 @@ def remove_macros( string : str,**kwargs : dict[str,Any] ) -> str:
             else:
                 error_abort( f"No replacement found for <<{macroname}>>",
                              **kwargs )
-        trace_string( f" .. after one replacement: <<{string}>>",**kwargs )
+        #trace_string( f" .. after one replacement: <<{string}>>",**kwargs )
     trace_string( f" .. final result: <<{string}>>",**kwargs )
     return string
 

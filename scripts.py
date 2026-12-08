@@ -107,10 +107,15 @@ modulecommand "load blas" "load {blas}"
         loadscript += scr
     else:
         trace_string( "Not loading any modules",**kwargs )
+    if ldlibpath := kwargs.get("LD_LIBRARY_PATH"):
+        loadscript += f"""
+echo "Adding LD_LIBRARY_PATH: {ldlibpath}"
+export LD_LIBRARY_PATH=\${{LD_LIBRARY_PATH}}:{ldlibpath}
+"""
     loadscript += f"""
-echo Module listing:
+echo "Module listing:"
 modulelonglist
-    """
+"""
     return loadscript,title
 
 def module_and_version_to_load( modver : str,**kwargs ) -> tuple[str,str,str]:

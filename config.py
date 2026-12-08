@@ -216,6 +216,9 @@ def system_settings(
                 "FC","TACC_FC","NO_FC_DEFINED",rc_files,**kwargs ),
             'CXX':setting_from_env_or_rc(
                 "CXX","TACC_CXX","NO_CXX_DEFINED",rc_files,**kwargs ),
+            'LD_LIBRARY_PATH':setting_from_env_or_rc(
+                "LD_LIBRARY_PATH","LD_LIBRARY_PATH","NO_LD_LIBRARY_PATH_DEFINED",
+                rc_files,**kwargs ),
             }.items():
         config_dict[k] = v
 
@@ -330,6 +333,8 @@ def config_from_rc_files( config_dict: dict[str, Any],**output ) -> None:
                                   **{ **output,'noexpand_macros':True} )
         return
     else: trace_string( f"No such rc file: {rc1}",**{ **config_dict,**output} )
+    if blaslib := config_dict.get("BLASLAPACK_LIB"):
+        config_dict["LD_LIBRARY_PATH"] += f":{blaslib}"
 
     rc0 = f"{rc_dir}/.mrpackmodrc"
     if os.path.exists( f"{rc0}" ):

@@ -246,12 +246,22 @@ def systemnames() -> tuple[Optional[str], Optional[str]]:
     _s, _cc, _cv, _csv, mpicode, mpiversion = family_names()
     return mpicode, mpiversion
 
+#
+# Extension based on
+# - package version
+# - compiler & mpi
+# - INSTALLEXT / INSTALLVARIANT !!!! VLE Can we lose one of these?
+#
+# This is used in the builddir : root/package/installext
+# This is used in the prefixdir: root/installation-package-installext
+#
 def install_extension( **kwargs: Any ) -> str:
-    package,packageversion = package_names_nonnull( **kwargs )
-    envcode = abort_on_null( environment_code( **kwargs ),"environment code for install ext" )
+    _,packageversion = package_names_nonnull( **kwargs )
+    envcode = abort_on_null\
+        ( environment_code( **kwargs ),"environment code for install ext",**kwargs )
     installext = f"{packageversion}-{envcode}"
-    if nonnull( iext := kwargs.get( "INSTALLEXT","" ) ):
-        installext = f"{installext}-{iext}"
+    # if nonnull( iext := kwargs.get( "INSTALLEXT","" ) ):
+    #     installext = f"{installext}-{iext}"
     if nonnull( variant := kwargs.get("INSTALLVARIANT","") ):
         installext = f"{installext}-{variant}"
     return installext
@@ -335,7 +345,7 @@ def prefixdir_name( **kwargs: dict[str,Any] ) -> str:
         trace_string( f"prefixdir={prefixpath}/{prefixdir}",**kwargs )
     if not nonnull( prefixdir ):
         raise Exception( "failed to set prefixdir" )
-    if nonnull( var := kwargs.get("INSTALLVARIANT","") ):
+    if nonnull( var := kwargs.get("INSTALLVARIANT","") ): ## VLE why the blank default? can go?
         trace_string( f"using subdir for installvariant: {var}",**kwargs )
         prefixdir = f"{prefixdir}/{var}"
     trace_string( f" .. Deduced prefixdir name=<<{prefixdir}>>",**kwargs )
