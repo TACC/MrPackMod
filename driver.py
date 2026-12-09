@@ -50,6 +50,12 @@ def mpm( parser: argparse.ArgumentParser, **actionsdict: dict[str,list[str]] ) -
         parser.print_help(); sys.exit(0)
     if tracing:
         print( f"Actions: {actions}" )
+    file_actions      : list[str] = actionsdict.get("file_actions")
+    info_actions      : list[str] = actionsdict.get("info_actions")
+
+    #
+    # set initial configuration
+    #
     configuration: dict[str, Any] = {
         'MODULES':"", 'mode':"seq",
         'PACKAGE':"all", 'PACKAGEVERSION':"",
@@ -67,25 +73,27 @@ def mpm( parser: argparse.ArgumentParser, **actionsdict: dict[str,list[str]] ) -
                                      ]
                           for action in actions ] ) or len(actions)==0,
     }
-    #
-    # only create a home directory for installation actions,
-    # not testing
-    not_create_home   : bool      = any( [ a in actions for a in ["regression","version",] ] )
-    #
-    # only read the configuration header for file actions
-    # such as download
-    #
-    file_actions      : list[str] = actionsdict.get("file_actions")
-    skip_build_config : bool      = any( [ a in file_actions for a in actions ] )
 
     # VLE this call generates a spurious blank line
-    trace_string( f"Reading configuration {configuration} with \
-no_home={not_create_home}, skip_build_config={skip_build_config}",**configuration )
+    trace_string( f"Reading configuration {configuration}",**configuration )
     read_config( configuration,configfile,
                  # test_stage mechanism is used here, but is missing some info
                  # so we set dummy values
-                 no_home=not_create_home,
-                 skip_build_config=skip_build_config,
+
+                #
+                 # only create a home directory for installation actions,
+                 # not testing
+                 no_home           = any( [ a in actions for a in ["regression","version",] ] ),
+                 #
+                 # only read the configuration header for file actions
+                 # such as download
+                 #
+                 skip_build_config = any( [ a in file_actions for a in actions ] ),
+                 #
+                 # no 'note' output and such
+                 # when only debiting useful information
+                 #
+                 silentread        = any( [ a in info_actions for a in actions ] ),
                 )
     # make sure we have triggered derived settings
     if not any( [ nonnull(configuration.get(key)) for key in derived_setting_triggers ] ):
@@ -106,6 +114,7 @@ def mpm_action( action : str,arguments,**configuration ) -> bool:
     file_actions    : list[str] = configuration.get( "file_actions",[] ) 
     build_actions   : list[str] = configuration.get( "build_actions",[] )
     context_actions : list[str] = configuration.get( "context_actions",[] )
+    info_actions    : list[str] = configuration.get( "info_actions",[] )
     package_actions : list[str] = configuration.get( "package_actions",[] )
     utility_actions : list[str] = configuration.get( "utility_actions",[] )
     
@@ -116,6 +125,7 @@ def mpm_action( action : str,arguments,**configuration ) -> bool:
 file_actions: {file_actions}
 build_actions   : {build_actions}
 context_actions : {context_actions}
+info_actions    : {info_actions}
 package_actions : {package_actions}
 utility_actions : {utility_actions}
 """ ) ; sys.exit(0)
@@ -141,6 +151,8 @@ utility_actions : {utility_actions}
     ##
     ## By category
     ##
+    elif action in info_actions:
+        package_action( action, **configuration )
     elif action in package_actions:
         scriptsdir : str = configuration.get("startdir",".")+"/mpmscripts_package"
         package_action( action, **{ **configuration,'scriptsdir':scriptsdir } )

@@ -95,7 +95,8 @@ def add_settings_from_config(
                     return "exit"
                 elif status in ["exit","return","note",] :
                     info : str = re.sub(r'(exit|return|note)\s*','',totalline)
-                    if nonnull(info) : print( f"\n{status}: {info}\n" )
+                    if nonnull(info) and zero_keyword("silentread",**kwargs):
+                        print( f"\n{status}: {info}\n" )
                     if status in ["exit","return",] :
                         return status
                 else:

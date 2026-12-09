@@ -33,19 +33,22 @@ build_actions   : list[str] = \
     [ "configure", "build", "module", "public" ]
 context_actions : list[str] = \
     [ "dependencies", "listmodules" ]
+info_actions    : list[str] = \
+    [ "package", "version", "url", ]
 package_actions : list[str] = \
-    [ "package", "version", "test", "url", "configurelog", "logfiles" ]
+    [ "test", "configurelog", "logfiles" ]
 utility_actions : list[str] = \
     [ "actions", "clean", "regression" ]
-parser.add_argument( 'actions', nargs='*', help=f"File: {file_actions}, Package: {package_actions}, Build: {build_actions}, Context: {context_actions}, Utility: {utility_actions}, install=configure+build+module" )
+parser.add_argument( 'actions', nargs='*', help=f"File: {file_actions}, Info: {info_actions}, Package: {package_actions}, Build: {build_actions}, Context: {context_actions}, Utility: {utility_actions}, install=configure+build+module" )
 
 from MrPackMod import driver
 
 driver.mpm( parser,
             **{ 'file_actions':file_actions,
-              'build_actions':build_actions,
-              'context_actions':context_actions,
-              'package_actions':package_actions,
-              'utility_actions':utility_actions,
-              }
+                'build_actions':build_actions,
+                'context_actions':context_actions,
+                'info_actions':info_actions,
+                'package_actions':package_actions,
+                'utility_actions':utility_actions,
+               }
            )
