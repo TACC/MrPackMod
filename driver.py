@@ -67,16 +67,24 @@ def mpm( parser: argparse.ArgumentParser, **actionsdict: dict[str,list[str]] ) -
                                      ]
                           for action in actions ] ) or len(actions)==0,
     }
+    #
+    # only create a home directory for installation actions,
+    # not testing
     not_create_home   : bool      = any( [ a in actions for a in ["regression","version",] ] )
+    #
+    # only read the configuration header for file actions
+    # such as download
+    #
     file_actions      : list[str] = actionsdict.get("file_actions")
     skip_build_config : bool      = any( [ a in file_actions for a in actions ] )
+
     # VLE this call generates a spurious blank line
     trace_string( f"Reading configuration {configuration} with \
-no_home={not_create_home}, no_build={skip_build_config}",**configuration )
+no_home={not_create_home}, skip_build_config={skip_build_config}",**configuration )
     read_config( configuration,configfile,
                  # test_stage mechanism is used here, but is missing some info
                  # so we set dummy values
-                 no_home=not_create_home,no_build=skip_build_config,
+                 no_home=not_create_home,
                  skip_build_config=skip_build_config,
                 )
     # make sure we have triggered derived settings

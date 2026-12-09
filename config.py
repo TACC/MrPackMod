@@ -11,7 +11,7 @@ from typing import Any,Optional,Tuple
 # my modules
 #
 from MrPackMod.basics     import echo_string,trace_string,echo_warning,\
-    abort_on_zero_keyword,error_abort,\
+    zero_keyword,nonzero_keyword,abort_on_zero_keyword,error_abort,\
     line_strip_conditionals,remove_macros
 from MrPackMod.modulefile import loaded_modules
 from MrPackMod.error      import nonnull,nonzero_env
@@ -58,12 +58,14 @@ def add_new_dict_item(
                   **{ **config_dict,**kwargs } )
 
 def add_settings_from_config(
-        configfile: str, config_dict: dict[str, Any], **kwargs : Any ) -> None:
-    trace_string( f"Read configuration: {configfile}",**{ **config_dict,**kwargs } )
+        configfile: str, config_dict: dict[str, Any], **kwargs : Any ) -> str:
+    trace_string( f"Read configuration: {configfile}\n .. with settings {kwargs}",
+                  **{ **config_dict,**kwargs } )
     tracing  : bool = config_dict.get("tracing", False)
-    no_build : bool = kwargs.get("no_build",False)
+    skip_build_config : bool = kwargs.get("skip_build_config",False)
     #breakpoint()
-    trace_string( f"abort read at BUILDSYSTEM: {no_build}",**{**config_dict,**kwargs} )
+    trace_string( f"abort configuration at BUILDSYSTEM: {skip_build_config}",
+                  **{**config_dict,**kwargs} )
     with open(configfile,"r") as configuration_file:
         saving: bool = False
         totalline : str = ""
@@ -87,17 +89,18 @@ def add_settings_from_config(
             else:
                 # process line and add to `config_dict', maybe abort
                 status : str = process_total_line( totalline,configfile,config_dict,**kwargs )
-                if no_build and re.search("BUILDSYSTEM",totalline):
+                ## VLE does this work if the buildsystem is in an include file?
+                if skip_build_config and re.search("BUILDSYSTEM",totalline):
                     trace_string( "break config read at buildsystem",**kwargs )
-                    break
+                    return "exit"
                 elif status in ["exit","return","note",] :
                     info : str = re.sub(r'(exit|return|note)\s*','',totalline)
-                    if nonnull(info) : print( f"\n{info}\n" )
+                    if nonnull(info) : print( f"\n{status}: {info}\n" )
                     if status in ["exit","return",] :
-                        break
+                        return status
                 else:
                     saving = False ; totalline = ""
-
+    return "normal"
 
 def process_total_line( line : str,configfile : str,
                         config_dict : dict[str,Any],**kwargs : Any ) -> Optional[str]:
@@ -109,7 +112,7 @@ def process_total_line( line : str,configfile : str,
     # detect and strip conditionals, return acceptability & line to process
     # if `nowarn' is set, we can deal with undefined macros
     # we set `noexpand_macros' when reading .rc files
-    if kwargs.get("noexpand_macros") is not None:
+    if zero_keyword( "noexpand_macros",**kwargs ):
         line = remove_macros( line,**{ **kwargs, **config_dict } )
         trace_string( f" .. expanded     : {line}",**{ **config_dict,**kwargs } )
     if re.match( r'exit',line )  : return "exit"
@@ -122,8 +125,8 @@ def process_total_line( line : str,configfile : str,
     if include := re.search( r'^\s*include\s+(.+)$',line ):
         includefile = include.groups()[0]
         trace_string( f"Include file: {includefile}",**{ **config_dict,**kwargs } )
-        add_settings_from_config( includefile,config_dict )
-        return "normal"
+        includestatus : str = add_settings_from_config( includefile,config_dict,**kwargs )
+        return includestatus
     elif export := re.search( r'export\s+(.+)$',line ):
         trace_string( f"Adding export: <<{line}>>",**{ **config_dict,**kwargs } )
         config_dict["exports"].append(line)
@@ -315,8 +318,8 @@ def config_from_rc_files( config_dict: dict[str, Any],**output ) -> None:
     if nonnull(compiler):
         rc3 = f"{rc_dir}/.mrpackmod_{system}_{compiler}rc"
         if os.path.exists( f"{rc3}" ):
-            add_settings_from_config( f"{rc3}",config_dict,
-                                      **{ **output,'noexpand_macros':True} )
+            add_settings_from_config\
+                ( f"{rc3}",config_dict,**{ **output,'noexpand_macros':True} )
             return
         else: trace_string( f"No such rc file: {rc3}",**{ **config_dict,**output} )
 
@@ -329,8 +332,8 @@ def config_from_rc_files( config_dict: dict[str, Any],**output ) -> None:
 
     rc1 = f"{rc_dir}/.mrpackmod_{compiler}rc"
     if os.path.exists( f"{rc1}" ):
-        add_settings_from_config( f"{rc1}",config_dict,
-                                  **{ **output,'noexpand_macros':True} )
+        add_settings_from_config\
+            ( f"{rc1}",config_dict,**{ **output,'noexpand_macros':True} )
         return
     else: trace_string( f"No such rc file: {rc1}",**{ **config_dict,**output} )
     if blaslib := config_dict.get("BLASLAPACK_LIB"):
@@ -416,19 +419,19 @@ def read_config( configuration_dict : dict[str,Any], configfile: str, **kwargs: 
 
     # variables from installed modules
     module_settings ( configuration_dict, )
-    config_from_rc_files ( configuration_dict,**output )
+    config_from_rc_files ( configuration_dict,**{ **kwargs, **output} )
 
     ##
     ## Settings for this package specifically
     ##
     if not os.path.exists(configfile):
         raise Exception( f"No config file <<{configfile}>> in dir {os.getcwd()}" )
-    # this may try to make the src dir, which should not if we are testing
-    no_home : bool = kwargs.get("no_home",False)
+    # # this may try to make the src dir, which should not if we are testing
+    # no_home : bool = kwargs.get("no_home",False)
     add_settings_from_config(
         configfile,configuration_dict,
         **{ **kwargs, **output } )
     trace_string( f"Configuration dict:\n{configuration_dict}",
-                  **configuration_dict,**output )
+                  **{ **configuration_dict,**output } )
     # close log file and test success/failure
     success,failure = end_test_stage( [],[],output,**configuration_dict )
