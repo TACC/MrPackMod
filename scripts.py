@@ -110,7 +110,7 @@ modulecommand "load blas" "load {blas}"
     if ldlibpath := kwargs.get("LD_LIBRARY_PATH"):
         loadscript += f"""
 echo "Adding LD_LIBRARY_PATH: {ldlibpath}"
-export LD_LIBRARY_PATH=\${{LD_LIBRARY_PATH}}:{ldlibpath}
+export LD_LIBRARY_PATH=${{LD_LIBRARY_PATH}}:{ldlibpath}
 """
     loadscript += f"""
 echo "Module listing:"
