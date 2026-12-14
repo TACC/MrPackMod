@@ -38,12 +38,14 @@ Typical keys are
 PACKAGE = somepackage
 PACKAGEVERSION = 1.0.0
 ABOUT = This package is for something
+DOWNLOADURL = https://github.com/SomePackage/v${PACKAGEVERSION}.tar.gz
 MODE = mpi
+
 BUILDSYSTEM = cmake
+
 CMAKEFLAGS = \
  -D FOO=ON \
  -D BAR=OFF
-DOWNLOADURL = https://github.com/SomePackage/v${PACKAGEVERSION}.tar.gz
 ```
 
 Each keyword can later be used as a macro,
@@ -63,7 +65,23 @@ SYSTEM==legacy SETTING=OFF
 with equality and inequality the only available tests.
 Both sides of the comparison can be literal or configuration keys.
 
-A technical point: the `MODE` variable is used in generating log files, so it needs to come fairly high up in the configuration.
+### Clause override
+
+Any variable declared in the configuration, or ones that are built-in like `SYSTEM`, can be overriden by environment variables:
+
+```
+PACKAGEVERSION=1.1.1 mpm.py install
+```
+
+
+### Clause sequencing
+
+While many clauses can come in any order, there are some limitations.
+
+- The `MODE` variable is used in generating log files, so it needs to come fairly high up in the configuration.
+- The `BUILDSYSTEM` variable is likewise special. Global information and value pertaining to download and cloning need to come before this: if a download/repo-related action is required, the configuration after `BUILDSYSTEM` is skipped.
+
+Typically the sequence of global information, `MODE`, `BUILDSYSTEM`, build-related clauses, works best.
 
 ### Configuration include files
 
@@ -83,7 +101,7 @@ COMPILER=gcc abort GCC compilation fails
 ```
 
 - `exit` and `return` finish processing the configuration file,
-and return to any outer calling configuration.
+and return to any outer calling configuration, respectively.
 
 ## Global settings
 
@@ -131,11 +149,17 @@ The `DOWNLOADURL` setting is used in the `download` action. It supports `tgz`, `
 (!!!add bz2!!!)
 This URL typically contains the compulsory `PACKAGEVERSION` setting.
 
-A subsequent `unpack` action unpacks the downloaded file and renames the result to a standard naming scheme of
+The `download` action includes a subsequent `unpack` action:
+this  unpacks the downloaded file and renames the result to a standard naming scheme of
 `${PACKAGE}-${PACKAGEVERSION}`.
-(!!!not yet: the `retar` action then packs up the unpacked and renamed bundle to `${PACKAGE}-${PACKAGEVERSION}.tgz`. This is useful in an `rpmbuild` context.!!!)
+By itself, `unpack` can refresh the source directory from the 
+(renamed) tar file, without a need for downloading.
 
-(!!!not yet: there is a `GITREPO` setting and corresponding `clone` action!!!)
+The `retar` action packs up the unpacked and renamed directory to 
+`${PACKAGE}-${PACKAGEVERSION}.tgz`. This is useful in an `rpmbuild` context.
+
+If you supply a `GITREPO` setting, the `clone` action
+will get this repo.
 
 ## Configure
 
@@ -143,7 +167,8 @@ The `BUILDSYSTEM` setting can be:
 
 - `cmake` or `autotools`, each with some specific flags;
 - or `make` for packages that are stuck in the 1980s,
-- or `pip` for python packages.
+- or `pip` for python packages,
+- or `meson`.
 - The setting `petsc` exists, only for the PETSc package.
 
 Corresponding to the build system,
@@ -239,13 +264,14 @@ If the package generates `.cmake` files, specify `PREFIXPATHSET = 1`.
 If the package generates `.pc` files, specify 
 
 - `PKGCONFIG = path` for a path relative to the installation, or
-- `PKGCONFIGLIB = path` for a path relative to the lib directory.
+- `PKGCONFIGLIB = path` for a path relative to the lib directory, regardless whether that is `lib` or `lib64`.
 
 ### More
 
 More settings:
 
-- `ABOUT` is a compulsory one-line description of the package;
+- `ABOUT` is a compulsory one-line description of the package; this winds up in the help of the modulefile.
+- `CATEGORY` gives a `whatis` line in the module; typical examples are `"library, geophysics"` or `"application, chemistry"`.
 - `URL`, `SOFTWAREURL` are URLs for homepage and software page;
 - `DEPENDSON = package` : inserts a `depends_on( "package" )` line;
 - `DEPENDSONCURRENT = package` generates a `depends_on` clause that additionally includes the version number of the currently loaded package.
