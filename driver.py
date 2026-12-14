@@ -250,6 +250,12 @@ def file_action( action : str,**kwargs : dict[str,Any] ) -> None:
     if action=="download":
         download.download_from_url(
             **{ **kwargs,"immediate_output":True, } )
+        #
+        # and also unpack
+        #
+        srcdir_local = names.srcdir_local_name( **kwargs )
+        download.unpack_from_url(
+            **{ **kwargs,'srcdir':srcdir_local, } )
     elif action in [ "unpack", "untar", ]:
         srcdir_local = names.srcdir_local_name( **kwargs )
         download.unpack_from_url(
