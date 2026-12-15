@@ -327,7 +327,7 @@ echo "Current environment:"
 {{ {mainscript} }} {immediate}
 
 echo "Finished: $( date )"
-        """ )
+""" )
 
 #
 # Script that executes a script

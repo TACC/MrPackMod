@@ -154,14 +154,16 @@ utility_actions : {utility_actions}
     elif action in info_actions:
         package_action( action, **configuration )
     elif action in package_actions:
-        scriptsdir : str = configuration.get("startdir",".")+"/mpmscripts_package"
+        scriptsdirlocal : str = names.scriptsdir_local(**configuration)
+        scriptsdir : str = configuration.get("startdir",".")+f"/{scriptsdirlocal}_package"
         package_action( action, **{ **configuration,'scriptsdir':scriptsdir } )
     elif action in file_actions:
+        scriptsdirlocal = names.scriptsdir_local(**configuration)
         install_options : dict = {
             "immediate_output":False,
             "moduleloadstrategy":ModuleLoadStrategy.none,
             "without_context":True,
-            "scriptsdir":configuration.get("startdir",".")+f"/mpmscripts_{action}",
+            "scriptsdir":configuration.get("startdir",".")+f"/{scriptsdirlocal}_{action}",
         }
         file_action( action,**{ **configuration,**install_options } )
     # build stuff
@@ -178,7 +180,8 @@ utility_actions : {utility_actions}
     elif action=="prerequisitesinstall":
         prerequisites_action( **configuration )
     elif action in [ "configure", "build", "public", ]:
-        scriptsdir = configuration.get("startdir",".")+"/mpmscripts_"+configuration.get("PACKAGE")
+        scriptsdirlocal = names.scriptsdir_local(**configuration)
+        scriptsdir = configuration.get("startdir",".")+f"/{scriptsdirlocal}_"+configuration.get("PACKAGE")
         install_options = {
             "immediate_output":True,
             "moduleloadstrategy":ModuleLoadStrategy.prerequisites,
@@ -211,13 +214,14 @@ utility_actions : {utility_actions}
                 install.public_module( 
                     **{ **configuration,**install_options } )
     elif action=="module" and zero_keyword( "NOMODULE",**configuration ):
+        scriptsdirlocal = names.scriptsdir_local(**configuration)
         install_options = {
             "immediate_output":False,
             # VLE we need to be able to get the version of prereqs
             # for dependency clauses. Do we also need to be able to
             # load the package itself?
             "moduleloadstrategy":ModuleLoadStrategy.prerequisites, #package
-            'scriptsdir':configuration.get("startdir",".")+"/mpmscripts_module",
+            'scriptsdir':configuration.get("startdir",".")+f"/{scriptsdirlocal}_module",
         }
         success,failure = install.write_module_file(
             **{ **configuration,**install_options } )
@@ -280,10 +284,11 @@ def package_action( action : str,**kwargs : dict[str,Any] ) -> None:
         if url := kwargs.get("SOFTWAREURL"): print( url )
         if url := kwargs.get("DOCURL"): print( url )
     elif action=="test":
+        scriptsdirlocal = names.scriptsdir_local(**kwargs)
         install_options : dict = {
             "immediate_output":False,
             "moduleloadstrategy":ModuleLoadStrategy.none,
-            "scriptsdir":kwargs.get("startdir",".")+"/mpmscripts_test",
+            "scriptsdir":kwargs.get("startdir",".")+f"/{scriptsdirlocal}_test",
         }
         abort_on_failure_result(
             test_proper_prerequisites(

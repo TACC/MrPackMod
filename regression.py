@@ -15,7 +15,7 @@ from MrPackMod.basics  import clean_title,\
     echo_string,trace_string,echo_warning,trace_var,error_abort,\
     isnull,nonnull, nonzero_keyword,\
     line_strip_conditionals,create_dir,ModuleLoadStrategy
-from MrPackMod.names   import package_names,scriptsdir_name,builddir_name,\
+from MrPackMod.names   import package_names,scriptsdir_local,scriptsdir_name,builddir_name,\
     dir_variable,DirNamesDict
 from MrPackMod.process import process_execute, process_initiate, \
     get_value_from_loaded,package_version_available
@@ -92,7 +92,7 @@ def can_load_module( title : str, modver : str,**kwargs : dict[str,Any] ) \
     output : OutputDict = \
         start_test_stage( title, **{ **kwargs, "package":modver }, )
     dirnames : DirNamesDict = {
-        "scriptsdir":output.get("logdir","mpmscripts"),
+        "scriptsdir":output.get( "logdir",scriptsdir_local(**kwargs) ),
         "srcdir":kwargs.get("startdir","."),
         "builddir":create_dir( "build",**kwargs ),
         "prefixdir":".",
@@ -141,9 +141,10 @@ def do_existence_test(
 
     run_config : dict = test_definition_to_dict( "existence",test_definition,**kwargs )
     trace_string( f" .. as dict: {run_config}",**kwargs )
-    testtitle : str = run_config["testtitle"]
-    program : str = run_config["program"]
-    scriptsdir : str = kwargs.get("startdir")+"/mpmscripts_"+program
+    testtitle       : str = run_config["testtitle"]
+    program         : str = run_config["program"]
+    scriptsdirlocal : str = scriptsdir_local(**configuration)
+    scriptsdir      : str = kwargs.get("startdir")+f"/{scriptsdirlocal}_"+program
     success  : list[str] = []; failure  : list[str] = []
 
     run_config["chdir"]   = create_dir( "build",**kwargs ) ## ??
@@ -180,8 +181,9 @@ def do_existence_test(
         #       **{ **kwargs,**run_config } )
 
     if False:
+        scriptsdirlocal = scriptsdir_local(**configuration)
         dirnames : DirNamesDict = {
-            "scriptsdir":kwargs.get( "scriptsdir",kwargs.get("startdir",".")+"/mpmscripts" ),
+            "scriptsdir":kwargs.get( "scriptsdir",kwargs.get("startdir",".")+f"/{scriptsdirlocal}" ),
             "srcdir":filedir,
             "builddir":filedir, ## ldd script uses builddir as location 
             "prefixdir":"" # for testing it's enough to have the result in `build',
@@ -231,10 +233,11 @@ def do_cmake_test( test_definition: str, **kwargs: Any, ) -> tuple[list[str], li
     run_config : dict = test_definition_to_dict( "cmake",test_definition,**kwargs )
 
     # get test parameters
+    scriptsdirlocal : str = scriptsdir_local(**configuration)
     testtitle  : str           = run_config["testtitle"]
     cmakeopts  : Optional[str] = run_config.get("cmake_options")
     program    : str           = run_config["program"]
-    scriptsdir : str           = kwargs.get("startdir")+"/mpmscripts_"+program
+    scriptsdir : str           = kwargs.get("startdir")+f"/{scriptsdirlocal}_"+program
 
     # settings for building, later overwritten for running
     dirnames = get_tester_dirnames(program,**kwargs)
