@@ -92,8 +92,10 @@ def mpm( parser: argparse.ArgumentParser, **actionsdict: dict[str,list[str]] ) -
                  #
                  # no 'note' output and such
                  # when only debiting useful information
+                 # or utility actions
                  #
-                 silentread        = any( [ a in info_actions for a in actions ] ),
+                 silentread        = any( [ a in info_actions for a in actions ]
+                                          + [ "clean" ]),
                 )
     # make sure we have triggered derived settings
     if not any( [ nonnull(configuration.get(key)) for key in derived_setting_triggers ] ):

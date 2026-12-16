@@ -37,8 +37,9 @@ if [ ! -f "configure" ] ; then
     echo "FAILURE: no petsc configure script found in ${{PWD}}" && exit 1
 fi
 which python3
+#    CC=${{CC}} CXX=${{CXX}} FC=${{FC}}
 cmdline="python3 ./configure \
-    CC=${{CC}} CXX=${{CXX}} FC=${{FC}} \
+    CC=$(which mpicc) CXX=$(which mpicxx)  FC=$(which mpif90) \
     {petscflags} \
     --prefix={prefixdir}"
 echo "Configure cmdline=$cmdline"
