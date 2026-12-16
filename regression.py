@@ -233,7 +233,7 @@ def do_cmake_test( test_definition: str, **kwargs: Any, ) -> tuple[list[str], li
     run_config : dict = test_definition_to_dict( "cmake",test_definition,**kwargs )
 
     # get test parameters
-    scriptsdirlocal : str = scriptsdir_local(**configuration)
+    scriptsdirlocal : str = scriptsdir_local(**kwargs)
     testtitle  : str           = run_config["testtitle"]
     cmakeopts  : Optional[str] = run_config.get("cmake_options")
     program    : str           = run_config["program"]

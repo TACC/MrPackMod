@@ -31,6 +31,7 @@ cd {srcdir}
     """
     if export_cmdline := nonzero_exports( **kwargs ):
         script += f"\n{export_cmdline}\n"
+    configurelog : str = f"{srcdir}/configure.log"
     script += f"""
 if [ ! -f "configure" ] ; then
     echo "FAILURE: no petsc configure script found in ${{PWD}}" && exit 1
@@ -42,7 +43,8 @@ cmdline="python3 ./configure \
     --prefix={prefixdir}"
 echo "Configure cmdline=$cmdline"
 eval $cmdline
-    """
+report_success_failure "petsc configure" "petsc configure failed, see {configurelog}" 
+"""
     return script,"Make setup"
 
 def petsc_build_script( dummy : list[str],**kwargs : Any ) -> tuple[str,str]:
@@ -56,7 +58,9 @@ def petsc_build_script( dummy : list[str],**kwargs : Any ) -> tuple[str,str]:
         script += f"\n{export_cmdline}\n"
     script += f"""
 make -j {jcount} all
+report_success_failure "petsc build" "petsc build failed"
 make -j {jcount} install
+report_success_failure "petsc install" "petsc install failed"
     """
     return script,"Make build"
 
