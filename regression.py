@@ -143,7 +143,7 @@ def do_existence_test(
     trace_string( f" .. as dict: {run_config}",**kwargs )
     testtitle       : str = run_config["testtitle"]
     program         : str = run_config["program"]
-    scriptsdirlocal : str = scriptsdir_local(**configuration)
+    scriptsdirlocal : str = scriptsdir_local(**kwargs)
     scriptsdir      : str = kwargs.get("startdir")+f"/{scriptsdirlocal}_"+program
     success  : list[str] = []; failure  : list[str] = []
 
