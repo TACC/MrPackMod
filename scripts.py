@@ -444,10 +444,8 @@ def nonzero_unsets( **kwargs : Any ) -> Optional[str]:
 ################################################################
 
 def ldd_script( dirnamesl : tuple[str,DirNamesDict],**kwargs ) -> tuple[str,str]:
-    # old: program,programdir,cmakebuilddir,cmakeprefixdir = args
-    # new:
     program,dirnames = dirnamesl
-    program = re.sub( r'\..*','',program )
+    #program = re.sub( r'\..*','',program )
 
     # srcdir,builddir,prefixdir = cmakedirs
     if ( scriptsdir := kwargs.get("scriptsdir") ) is None:
@@ -456,7 +454,7 @@ def ldd_script( dirnamesl : tuple[str,DirNamesDict],**kwargs ) -> tuple[str,str]
     cmakeprefixdir = dirnames["prefixdir"]
 
     script : str = f"""
-echo -e "\n>>> Start of ldd testing"
+echo -e "\\n>>> Start of ldd testing"
     """
 
     where : str = cmakeprefixdir if nonnull(cmakeprefixdir) else cmakebuilddir
@@ -470,7 +468,7 @@ if [ ! -d "{scriptsdir}" ] ; then
     echo "FAILURE: scripts dir {scriptsdir} does not exist" && exit 1
 fi
 
-program_full_path={where}/{program}"
+program_full_path="{where}/{program}"
 if [ ! -f \"${{program_full_path}}\" ] ; then
     echo "FAILURE: could not find file=${{program_full_path}} to run ldd on"
 else
