@@ -50,7 +50,7 @@ def add_new_dict_item(
             config_dict[newkey] = newval
     elif assign == "$=":
         result = subprocess.run( shlex.split(newval),capture_output=True,text=True )
-        config_dict[newkey] = result.stdout.strip('\n')
+        config_dict[newkey] = re.sub( ' ',';',result.stdout.strip('\n') )
         trace_string( f"Setting {newkey} to <<{config_dict[newkey]}>>",**kwargs )
     elif newkey in list_keys:
         if newkey not in config_dict.keys() :
