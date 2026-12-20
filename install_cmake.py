@@ -109,25 +109,24 @@ echo -e "\\n>>> Start of cmake build"
     script += cmake_build_pre( dirnames,**kwargs )
     script += f"""
 {makeline}
-if [ $? -eq 0 ] ; then
-    echo SUCCESS: compilation succeeded
-else
-    echo FAILURE: compilation failed
-fi
+report_success_failure "compilation succeeded" "compilation failed"
     """
     if extra_targets := nonzero_keyword( "extrabuildtargets" ):
         script += f"""
 {make} {extra_targets}
+report_success_failure "extra targets succeeded" "extra targetsfailed"
         """
     if nonnull(prefixdir) and not ninja:
         script += f"""
 {make} install
-if [ $? -eq 0 ] ; then
-    echo SUCCESS: installation succeeded
-else
-    echo FAILURE: installation failed
-fi
+report_success_failure "installation succeeded" "installation failed"
         """
+
+    # if postinstall := nonzero_keyword( "POSTINSTALL",**kwargs ):
+    #     trace_string( f"post install: {postinstall}",**kwargs )
+    #     script += f"\n{postinstall}\n"
+
+        
     script += f"""
 echo " .. end of cmake build"
     """

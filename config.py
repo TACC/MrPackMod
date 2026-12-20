@@ -4,6 +4,8 @@
 import re
 import os
 import pdb
+import shlex
+import subprocess
 import sys
 from typing import Any,Optional,Tuple
 
@@ -46,6 +48,10 @@ def add_new_dict_item(
         else:
             # we tolerate "+=" if not previous value set
             config_dict[newkey] = newval
+    elif assign == "$=":
+        result = subprocess.run( shlex.split(newval),capture_output=True,text=True )
+        config_dict[newkey] = result.stdout.strip('\n')
+        trace_string( f"Setting {newkey} to <<{config_dict[newkey]}>>",**kwargs )
     elif newkey in list_keys:
         if newkey not in config_dict.keys() :
             config_dict[newkey] = []
@@ -136,7 +142,7 @@ def process_total_line( line : str,configfile : str,
         trace_string( f"Adding unset: <<{line}>>",**{ **config_dict,**kwargs } )
         config_dict["unsets"].append(line)
         return "normal"
-    elif keyval := re.search( r'^\s*([A-Za-z0-9_]*)\s*([\+\*]?=)\s*(.*)$',line ):
+    elif keyval := re.search( r'^\s*([A-Za-z0-9_]*)\s*([\+\*\$]?=)\s*(.*)$',line ):
         process_key_setting( keyval.groups(),config_dict,**kwargs )
         return "normal"
     else: 
@@ -147,7 +153,7 @@ def process_total_line( line : str,configfile : str,
 ##
 def process_key_setting( keyval,config_dict,**output ) -> None:
     key,assign,val = keyval
-    if assign in [ "+=","*=" ]:
+    if assign in [ "+=", "*=", "$=", ]:
         type : str = "addition"
     else: type = "assignment"
     trace_string( f" .. {type} {key} {assign} {val}",**{ **config_dict,**output } )

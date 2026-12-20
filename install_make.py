@@ -88,12 +88,3 @@ report_success_failure "make succeeded" "make failed"
         script += f"\ncd {prefixdir} && {postinstall}\n"
 
     return script,"Make build install"
-
-# def make_build( **kwargs : Any ) -> Optional[str]:
-#     output : OutputDict = \
-#         start_test_stage( "build",**kwargs )
-#     retval : Optional[str] = get_value_from_loaded(
-#         make_build_install_script,[ "",get_dir_names(**kwargs) ],
-#         **kwargs,**output )
-#     success,failure = end_test_stage( [],[],output,**kwargs )
-#     return retval

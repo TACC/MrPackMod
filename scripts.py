@@ -450,6 +450,7 @@ def ldd_script( dirnamesl : tuple[str,DirNamesDict],**kwargs ) -> tuple[str,str]
     # srcdir,builddir,prefixdir = cmakedirs
     if ( scriptsdir := kwargs.get("scriptsdir") ) is None:
         error_abort( f"need scriptsdir for ldd tmps",**kwargs )
+    rundir : str   = dirnames["testdir"]
     cmakebuilddir  = dirnames["builddir"]
     cmakeprefixdir = dirnames["prefixdir"]
 
@@ -457,7 +458,8 @@ def ldd_script( dirnamesl : tuple[str,DirNamesDict],**kwargs ) -> tuple[str,str]
 echo -e "\\n>>> Start of ldd testing"
     """
 
-    where : str = cmakeprefixdir if nonnull(cmakeprefixdir) else cmakebuilddir
+    where : str = rundir if nonnull(rundir) \
+        else cmakeprefixdir if nonnull(cmakeprefixdir) else cmakebuilddir
     script += f"""
 echo "ldd testing on file={program} in dir={where}"
 if [ ! -d ] ; then

@@ -33,7 +33,18 @@ from MrPackMod.install_petsc     import petsc_configure,petsc_build
 ####
 ################################################################
 
-def post_install_actions_script( plist : DirNamesDict,**kwargs : Any ) -> tuple[str,str]:
+def needs_post_install( **kwargs : dict[str,Any] ) -> bool:
+    return \
+        nonzero_keyword("CPTOINSTALLDIR",**kwargs) is not None \
+        or \
+        nonzero_keyword("LINKLIB64toLIB",**kwargs) is not None \
+        or \
+        nonzero_keyword("CPLIBtoLIB64",**kwargs) is not None \
+        or \
+        nonzero_keyword("POSTINSTALL",**kwargs) is not None
+
+def post_install_actions_script( plist : DirNamesDict,**kwargs : dict[str,Any] ) \
+        -> tuple[str,str]:
     # if we get here, we already know there are actions
     script : str = ""
     srcdir,prefixdir = plist["srcdir"],plist["prefixdir"]
@@ -48,13 +59,10 @@ fi
 echo "Copying <<{cptoinstall}>> from srcdir={srcdir} to prefix={prefixdir}"
 cd {srcdir}
 cp -r {cptoinstall} {prefixdir}
-if [ $? -gt 0 ] ; then
-    echo "FAILURE: copy failed"
-else
-    echo "SUCCESS: copy succeeded"
-fi
+report_success_failure "copy succeeded" "copy failed"
         """
     if ( linkliblib := nonzero_keyword( "LINKLIB64toLIB",**kwargs ) ) is not None:
+        trace_string( "Linking lib64 to lib",**kwargs )
         script += f"""
 echo "Linking lib64 to lib, any previous lib is first erased"
 cd {prefixdir}
@@ -62,11 +70,17 @@ rm -rf lib
 ln -s lib64 lib
 """
     if ( cplibib := nonzero_keyword("CPLIBtoLIB64",**kwargs) ) is not None:
+        trace_string( "Copying lib to lib64",**kwargs )
         script += f"""
 echo "Copying lib to lib64"
 cd {prefixdir}
 cp -r lib/* lib64/
 """
+
+    if ( postinstall := nonzero_keyword("POSTINSTALL",**kwargs) ) is not None:
+        trace_string( f"Post install action: {postinstall}",**kwargs )
+        script += f"\n{postinstall}\n"
+        
     return script,"Post-install actions"
 
 def post_install_actions( **kwargs ) -> Optional[str]:

@@ -130,6 +130,7 @@ def do_ldd_test(
 
 class RundataDict(TypedDict):
     programname : str
+    testdir    : Optional[str]
     runprefix  : Optional[str]
     rundir     : Optional[str]
     builddir   : Optional[str]
@@ -142,6 +143,7 @@ def do_existence_test(
     run_config : dict = test_definition_to_dict( "existence",test_definition,**kwargs )
     trace_string( f" .. as dict: {run_config}",**kwargs )
     testtitle       : str = run_config["testtitle"]
+    testdir         : str = run_config["dir"]
     program         : str = run_config["program"]
     scriptsdirlocal : str = scriptsdir_local(**kwargs)
     scriptsdir      : str = kwargs.get("startdir")+f"/{scriptsdirlocal}_"+program
@@ -169,7 +171,7 @@ def do_existence_test(
     if run_config.get("ldd"):
         tester_dirnames : DirNamesDict = get_tester_dirnames\
             (program,**{ **kwargs, 'noparse':run_config.get("dir")=="bin"} )
-        tester_dirnames["builddir"] = os.getenv( dir_variable(package,dirtype) )
+        tester_dirnames["testdir"] = os.getenv( dir_variable(package,dirtype) )
         tester_dirnames["prefixdir"] = tester_dirnames["builddir"]
         output = start_test_stage( "ldd",**{ **kwargs,"package":program } )
         res = get_value_from_loaded(
@@ -504,11 +506,13 @@ def get_tester_dirnames( program : str,**kwargs ) -> DirNamesDict:
     elif ( name_ext := re.search( r'^(.+)\.(.+)$',program ) ) is not None:
         programname,programext = name_ext.groups()
     else: error_abort( f"Can not parse <<{program}>> as name.ext",**kwargs )
+    srcdir : str = os.getcwd()+"/"+programext
     dirnames : DirNamesDict = {
         "scriptsdir" : "mpmscripts", # VLE is this used? we have scripts dir in output
-        "srcdir"     : os.getcwd()+"/"+programext,
+        "testdir"    : kwargs.get("testdir",srcdir),
+        "srcdir"     : srcdir,
         "builddir"   : create_dir( "build",**kwargs ),
-        "rundir"     : "build",
+        "rundir"     : kwargs.get("rundir","build"),
         "prefix"     : "./",
         "prefixdir"  : "",
     }

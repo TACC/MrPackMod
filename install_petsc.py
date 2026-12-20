@@ -44,7 +44,7 @@ cmdline="python3 ./configure \
     --prefix={prefixdir}"
 echo "Configure cmdline=$cmdline"
 eval $cmdline
-report_success_failure "petsc configure" "petsc configure failed, see {configurelog}" 
+report_success_failure "petsc configure" "petsc configure failed, see {srcdir}/$( ls -l {configurelog} | awk '{{print $11}}' )" 
 """
     return script,"Make setup"
 

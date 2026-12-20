@@ -109,6 +109,8 @@ def mpm( parser: argparse.ArgumentParser, **actionsdict: dict[str,list[str]] ) -
             print( f"Action: {action}" )
         if action=="help":
             parser.print_help(); sys.exit(0)
+        elif action=="config":
+            sys.exit(0)
         mpm_action( action,arguments,**{ **configuration,**actionsdict } )
 
 def mpm_action( action : str,arguments,**configuration ) -> bool:
@@ -206,8 +208,10 @@ utility_actions : {utility_actions}
                 is not None
             if not returncode: return False
             install_options["moduleloadstrategy"] = ModuleLoadStrategy.none
-            install.post_install_actions(
-                **{ **configuration,**install_options} )
+            if install.needs_post_install(
+                    **{ **configuration,**install_options} ):
+                install.post_install_actions(
+                    **{ **configuration,**install_options} )
         elif action=="public":
             install_options["moduleloadstrategy"] = ModuleLoadStrategy.package
             install.public_installation( 
