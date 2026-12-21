@@ -305,6 +305,8 @@ def package_action( action : str,**kwargs : dict[str,Any] ) -> None:
         print( logfile )
     elif action=="logfiles":
         error_abort( "logfiles action not implemented",**kwargs )
+    elif action=="srcdir":
+        print( names.srcdir_name(**kwargs) )
     elif action=="builddir":
         print( names.builddir_name(**kwargs) )
     elif action=="prefixdir":

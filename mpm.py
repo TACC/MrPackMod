@@ -34,7 +34,7 @@ build_actions   : list[str] = \
 context_actions : list[str] = \
     [ "dependencies", "listmodules" ]
 info_actions    : list[str] = \
-    [ "package", "version", "url", "builddir", "prefixdir", ]
+    [ "package", "version", "url", "srcdir", "builddir", "prefixdir", ]
 package_actions : list[str] = \
     [ "test", "configurelog", "logfiles" ]
 utility_actions : list[str] = \
