@@ -21,6 +21,13 @@ To do anything with MrPackMod, some environment variables need to be set:
 - `INSTALLROOT`: location where packages are installed
 - `MODULEROOT`: location where module files are installed
 
+For MrPackMod to be found itself, the `mpm.py` needs to be on the path, and the MrPackMod directory needs to be on the python path:
+
+```
+export PATH=/home/you/pythonstuff/MrPackMod:$PATH
+export PYTHONPATH=/home/you/pythonstuff
+```
+
 ## Configuration file
 
 By default, `mpm` looks for a file `Configuration`, but the `-c` option
@@ -35,9 +42,11 @@ key = value
 Typical keys are
 
 ```
+# package name in lowercase!!!
 PACKAGE = somepackage
 PACKAGEVERSION = 1.0.0
 ABOUT = This package is for something
+CATEGORY = application, cool science
 DOWNLOADURL = https://github.com/SomePackage/v${PACKAGEVERSION}.tar.gz
 MODE = mpi
 
@@ -97,11 +106,12 @@ There are more file directives:
 - `abort` will abort the MrPackMod process. Example:
 
 ```
-COMPILER=gcc abort GCC compilation fails
+COMPILER=gcc abort This package can not be compiled with GCC
 ```
 
 - `exit` and `return` finish processing the configuration file,
 and return to any outer calling configuration, respectively.
+- `note` can be used for writing notes to the screen. This is ignored for informative commands such as `url, version`.
 
 ## Global settings
 
@@ -122,12 +132,7 @@ Certain environment variables can be overriden in the configuration file (see ab
 
 These can be set through a file called `.mrpackmodrc`, which is searched in 1) the current directory 2) one level back, 
 to accomodate the case where you have one large "software" directory with each package a subdirectory, and
-3) your home directory. Syntax:
-
-```
-# Comment about my settings
-SYSTEM = MyLaptop
-```
+3) your home directory. 
 
 On TACC systems these settings can be set through environment variables (!!!this needs to be generalized!!!):
 
@@ -146,7 +151,6 @@ Certain environment variables can be overriden:
 ## Downloading
 
 The `DOWNLOADURL` setting is used in the `download` action. It supports `tgz`, `tar.gz`, `xz`, and `zip` extensions. 
-(!!!add bz2!!!)
 This URL typically contains the compulsory `PACKAGEVERSION` setting.
 
 The `download` action includes a subsequent `unpack` action:
@@ -179,6 +183,7 @@ a number of standard options are already provided.
 - CMake uses a number of default flags such as:
   - `-D CMAKE_BUILD_TYPE=RelWithDebInfo`. Override this with `CMAKEBUILDTYPE`.
   - `-D BUILD_SHARED_LIBS=ON`. Override this with a nonzero value for `BUILDSTATICLIBS`.
+  - use `CMAKESUBDIR` if the `CMakeLists.txt` is in a subdirectory.
 - Autotools looks for `configure`, `configure.ac`, `autogen.sh` and treats them accordingly. Further settings:
   - `CONFIGURESUBDIR` indicates that the configure script is in a subdirectory;
   - By default an option `--prefix=/install/dir` is used.
@@ -201,6 +206,15 @@ After configuration, `make && make install` is done in the builddirectory, for w
 The `make` is parallel, using the `JCOUNT` setting.
 A target can be specified with `MAKEBUILDTARGET` (enzo).
 The setting `EXTRABUILDTARGETS` is used in a second `make` call (sqlite).
+
+The target `POSTINSTALL` can contain a commandline to execute
+after installation is finished. 
+You probably need the macro `${SRCDIR}` in this line.
+Example: remove the petsc build in the source tree:
+
+```
+POSTINSTALL = cd ${SRCDIR} && rm -rf ${PACKAGEVERSION}*
+```
 
 ## Module
 
@@ -227,7 +241,9 @@ performs string concatenation without any spaces.
 
 ### Module file
 
-An LMod module file `${MODULENAME}/${PACKAGEVERSION}.lua` is generated on an automatically generated path, depending on the `MODE` setting:
+An LMod module file `${MODULENAME}/${PACKAGEVERSION}.lua` is generated on an automatically generated path, 
+following the guidelines of the Lmod documentation.
+The path depends on the `MODE` setting:
 
 - `core` : `${MODULEROOT}/Core`.
 - `seq` or `omp` : `${MODULEROOT}/Compiler/${TACC_FAMILY_COMPILER}/${TACC_FAMILY_COMPILER_VERSION}`
