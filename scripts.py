@@ -456,21 +456,16 @@ def ldd_script( dirnamesl : tuple[str,DirNamesDict],**kwargs : dict[str,Any] ) -
     script : str = f"""
 echo -e "\\n>>> Start of ldd testing"
     """
-    if nonnull(testdir):
-        where : str = testdir; whereloc : str = "testdir"
-    elif nonnull(cmakeprefixdir):
-        where = cmakeprefixdir; whereloc : str = "prefixdir"
-    else:
-        where = cmakebuilddir; whereloc : str = "builddir"
-
+    where : str = testdir
     script += f"""
-echo "ldd testing on file={program} in {whereloc}={where}"
+echo "ldd testing on file={program} in testdir={where}"
 """
-    if whereloc == "testdir":
+    if kwargs.get("test_in_pkg_dir"):
         script += f"""
 where=${{{where}}}
 echo " .. expanded to ${{where}}"
 """
+    else: script += f"\nwhere={where}\n"
     script += f"""
 if [ ! -d "${{where}}" ] ; then
     echo "FAILURE: directory <<${{where}}>> does not exist" && exit 1

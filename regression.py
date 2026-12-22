@@ -116,16 +116,18 @@ def do_existence_test(
         test_definition: str, **kwargs: Any,
         ) -> tuple[list[str], list[str]]:
 
-    run_config : dict = test_definition_to_dict( "existence",test_definition,**kwargs )
-    trace_string( f" .. as dict: {run_config}",**kwargs )
+    run_config : dict = test_definition_to_dict\
+        ( "existence",test_definition,**{ **kwargs,"test_in_pkg_dir":True } )
     testtitle       : str = run_config["testtitle"]
-    testdir         : str = run_config["dir"]
     file_to_test    : str = run_config["file_to_test"]
     scriptsdirlocal : str = scriptsdir_local(**kwargs)
     scriptsdir      : str = kwargs.get("startdir")+f"/{scriptsdirlocal}_"+file_to_test
+
     success  : list[str] = []; failure  : list[str] = []
 
     run_config["chdir"]   = create_dir( "build",**kwargs ) ## ??
+    existence_test_dict : dict[str,Any] = \
+        { **kwargs,**run_config,'test_in_pkg_dir':True,'scriptsdir':scriptsdir }
 
     #
     # existence
@@ -138,7 +140,7 @@ def do_existence_test(
         start_test_stage( f"{testtitle}, existence test",**{ **kwargs,**run_config } )
     retval : Optional[str] = get_value_from_loaded(
         file_to_exist_script,fileargs,
-        **{ **kwargs,**output,'scriptsdir':scriptsdir } )
+        **{ **existence_test_dict,**output } )
     success,failure = end_test_stage( success,failure,output,**kwargs )
 
     #
@@ -146,13 +148,12 @@ def do_existence_test(
     #
     if run_config.get("ldd"):
         tester_dirnames : DirNamesDict = get_tester_dirnames\
-            (file_to_test,**{ **kwargs, **run_config, 'noparse':run_config.get("dir")=="bin"} )
-        #tester_dirnames["testdir"] = dir_variable(package,dirtype)
-        tester_dirnames["prefixdir"] = tester_dirnames["builddir"]
+            (file_to_test,
+             **existence_test_dict )
         output = start_test_stage( "ldd",**{ **kwargs,"package":file_to_test } )
         res = get_value_from_loaded(
             ldd_script,[ file_to_test,tester_dirnames ],
-            **{ **kwargs,**output,'scriptsdir':scriptsdir } )
+            **{ **existence_test_dict,**output } )
         success,failure = end_test_stage( success,failure,output,**kwargs )
 
     if False:
@@ -208,31 +209,32 @@ def do_cmake_test( test_definition: str, **kwargs: Any, ) -> tuple[list[str], li
     run_config : dict = test_definition_to_dict( "cmake",test_definition,**kwargs )
 
     # get test parameters
-    scriptsdirlocal : str = scriptsdir_local(**kwargs)
     testtitle    : str           = run_config["testtitle"]
     cmakeopts    : Optional[str] = run_config.get("cmake_options")
     file_to_test : str           = run_config["file_to_test"]
-    scriptsdir   : str           = kwargs.get("startdir")+f"/{scriptsdirlocal}_"+file_to_test
-
-    # settings for building, later overwritten for running
-    dirnames = get_tester_dirnames(file_to_test,**kwargs)
+    scriptsdirlocal : str = scriptsdir_local(**kwargs)
+    scriptsdir      : str           = kwargs.get("startdir")+f"/{scriptsdirlocal}_"+file_to_test
 
     success : list[str] = []; failure : list[str] = []
+    cmake_test_dict : dict[str,Any] = \
+        { **kwargs,**run_config,'test_in_pkg_dir':False,'scriptsdir':scriptsdir }
 
     #
     # Cmake & compile
     #
+    tester_dirnames = get_tester_dirnames(file_to_test,**cmake_test_dict)
     output : OutputDict = \
         start_test_stage(
             "cmake build and make",**{ **kwargs,"package":file_to_test } )
     res : Optional[str] = get_value_from_loaded(
         cmake_configure_script,
-        [ file_to_test,{ **dirnames,'cmakeopts':cmakeopts} ],
-        **{ **kwargs, **output, 'pkgconfig':"yes", 'cmakeconfig':"yes",'scriptsdir':scriptsdir } )
+        [ file_to_test,{ **tester_dirnames,'cmakeopts':cmakeopts} ],
+        **{ **cmake_test_dict,**output } )
+    ## **{ **kwargs, **output, 'pkgconfig':"yes", 'cmakeconfig':"yes",'scriptsdir':scriptsdir } )
     failed : bool = ( res is not None ) and ( re.match( 'FAILURE',res ) is not None )
     if not failed:
         res = get_value_from_loaded(
-            cmake_build_script,[ file_to_test,dirnames ],
+            cmake_build_script,[ file_to_test,tester_dirnames ],
             **{ **kwargs,**output,'scriptsdir':scriptsdir } )
         failed = ( res is not None ) and ( re.match( 'FAILURE',res ) is not None )
     success,failure = end_test_stage( success,failure,output,**kwargs )
@@ -240,9 +242,10 @@ def do_cmake_test( test_definition: str, **kwargs: Any, ) -> tuple[list[str], li
     #
     # Check library dependencies satisfied & run
     #
-    output = start_test_stage( "ldd",**{ **kwargs,"package":file_to_test } )
+    executable_to_test : str = re.sub( r'\.[^\.]+$','',file_to_test )
+    output = start_test_stage( "ldd",**{ **kwargs,"package":executable_to_test } )
     res = get_value_from_loaded(
-        ldd_script,[ file_to_test,dirnames ],
+        ldd_script,[ executable_to_test,tester_dirnames ],
         **{ **kwargs,**output,'scriptsdir':scriptsdir } )
     success,failure = end_test_stage( success,failure,output,**kwargs )
 
@@ -252,7 +255,7 @@ def do_cmake_test( test_definition: str, **kwargs: Any, ) -> tuple[list[str], li
     if run_config.get("do_run"):
         success,failure = do_run_test(
             testtitle,
-            file_to_test,dirnames,
+            executable_to_test,tester_dirnames,
             run_config.get("run_args"),
             run_config.get("test_value"),            
             success,failure,
@@ -436,9 +439,11 @@ def test_definition_to_dict( test_type : str,test_definition : str,**kwargs : An
         testtitle = f"{testtitle}\n>>>> {note} <<<<"
     run_config["testtitle"] = testtitle
     cleantitle = clean_title( testtitle )
-    run_config["scriptsdir"] = f"{os.getcwd()}/mpmscripts_exist_{cleantitle}"
+    # this does not belong here
+    # run_config["scriptsdir"] = f"{os.getcwd()}/mpmscripts_{test_type}_{cleantitle}"
 
     echo_string( f"\nTEST: {testtitle}",**kwargs )
+    trace_string( f" .. test definition as dict: {run_config}",**kwargs )
     return run_config
 
 #
@@ -451,11 +456,15 @@ def get_tester_dirnames( program : str,**kwargs ) -> DirNamesDict:
     elif ( name_ext := re.search( r'^(.+)\.(.+)$',program ) ) is not None:
         programname,programext = name_ext.groups()
     else: error_abort( f"Can not parse <<{program}>> as name.ext",**kwargs )
+    builddir : str = create_dir( "build",**kwargs )
+    testdir  : str = \
+        dir_variable( package,kwargs.get("dir","dir") ) if kwargs.get("test_in_pkg_dir") \
+        else builddir
     dirnames : DirNamesDict = {
         "scriptsdir" : "mpmscripts", # VLE is this used? we have scripts dir in output
-        "testdir"    : dir_variable( package,kwargs.get("dir","dir") ),
+        "testdir"    : testdir,
         "srcdir"     : os.getcwd()+"/"+programext,
-        "builddir"   : create_dir( "build",**kwargs ),
+        "builddir"   : builddir,
         "rundir"     : kwargs.get("rundir","build"),
         "prefix"     : "./",
         "prefixdir"  : "",
