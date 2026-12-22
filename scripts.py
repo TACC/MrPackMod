@@ -465,19 +465,22 @@ echo -e "\\n>>> Start of ldd testing"
 
     script += f"""
 echo "ldd testing on file={program} in {whereloc}={where}"
-if [ "{whereloc}" = "testdir" ] ; 
-    eval where=\${where}
-    echo " .. expanded to ${{where}}"
+"""
+    if whereloc == "testdir":
+        script += f"""
+where=${{{where}}}
+echo " .. expanded to ${{where}}"
+"""
+    script += f"""
+if [ ! -d "${{where}}" ] ; then
+    echo "FAILURE: directory <<${{where}}>> does not exist" && exit 1
 fi
-if [ ! -d ] ; then
-    echo "FAILURE: directory <<{where}>> does not exist" && exit 1
-fi
-cd {where}
+cd ${{where}}
 if [ ! -d "{scriptsdir}" ] ; then
     echo "FAILURE: scripts dir {scriptsdir} does not exist" && exit 1
 fi
 
-program_full_path="{where}/{program}"
+program_full_path="${{where}}/{program}"
 if [ ! -f \"${{program_full_path}}\" ] ; then
     echo "FAILURE: could not find file=${{program_full_path}} to run ldd on"
 else
