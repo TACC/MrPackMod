@@ -178,9 +178,6 @@ def do_existence_test(
             ldd_script,[ program,tester_dirnames ],
             **{ **kwargs,**output,'scriptsdir':scriptsdir } )
         success,failure = end_test_stage( success,failure,output,**kwargs )
-        # success,failure = do_ldd_test\
-        #     ( f"ldd on {program}",fileargs[:3],success,failure,
-        #       **{ **kwargs,**run_config } )
 
     if False:
         scriptsdirlocal = scriptsdir_local(**configuration)
