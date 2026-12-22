@@ -443,25 +443,32 @@ def nonzero_unsets( **kwargs : Any ) -> Optional[str]:
 ####
 ################################################################
 
-def ldd_script( dirnamesl : tuple[str,DirNamesDict],**kwargs ) -> tuple[str,str]:
+def ldd_script( dirnamesl : tuple[str,DirNamesDict],**kwargs : dict[str,Any] ) -> tuple[str,str]:
     program,dirnames = dirnamesl
     #program = re.sub( r'\..*','',program )
 
-    # srcdir,builddir,prefixdir = cmakedirs
     if ( scriptsdir := kwargs.get("scriptsdir") ) is None:
         error_abort( f"need scriptsdir for ldd tmps",**kwargs )
-    rundir : str   = dirnames["testdir"]
+    testdir : str   = dirnames["testdir"]
     cmakebuilddir  = dirnames["builddir"]
     cmakeprefixdir = dirnames["prefixdir"]
 
     script : str = f"""
 echo -e "\\n>>> Start of ldd testing"
     """
+    if nonnull(testdir):
+        where : str = testdir; whereloc : str = "testdir"
+    elif nonnull(cmakeprefixdir):
+        where = cmakeprefixdir; whereloc : str = "prefixdir"
+    else:
+        where = cmakebuilddir; whereloc : str = "builddir"
 
-    where : str = rundir if nonnull(rundir) \
-        else cmakeprefixdir if nonnull(cmakeprefixdir) else cmakebuilddir
     script += f"""
-echo "ldd testing on file={program} in dir={where}"
+echo "ldd testing on file={program} in {whereloc}={where}"
+if [ "{whereloc}" = "testdir" ] ; 
+    eval where=\${where}
+    echo " .. expanded to ${{where}}"
+fi
 if [ ! -d ] ; then
     echo "FAILURE: directory <<{where}>> does not exist" && exit 1
 fi

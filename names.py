@@ -107,6 +107,11 @@ class DirNamesDict(TypedDict):
     scriptsdir : str
     srcdir     : str
     builddir   : str
+    # test dir is the value of the "--dir" option, so assumed to be a module variable
+    # which will be expanded in
+    # - ldd_script
+    testdir    : str
+    # run dir is the value of --run_in_dir
     rundir     : str
     prefixdir  : str
     prefix     : str

@@ -104,30 +104,6 @@ def can_load_module( title : str, modver : str,**kwargs : dict[str,Any] ) \
     print( f"load {modver}: {failure}" )
     return success,failure
 
-## VLE
-## this one doesn't seem to be used....
-def do_ldd_test(
-        title : str,
-        fileargs : list[str,str,str],
-        # package : str, dirtype : str, program : str,
-        success : list[str],failure : list[str],**kwargs : Any,
-        ) -> tuple[list[str],list[str]]:
-
-    package,dirtype,program = fileargs
-    program_clean : str = re.sub( '/','',program )
-    output : OutputDict = \
-        start_test_stage( f"{title}, ldd test", **{ **kwargs, "package":program_clean }, )
-    dirnames : DirNamesDict = {
-        "scriptsdir":output["logdir"],
-        "srcdir":kwargs.get("startdir",".")+"/"+dirtype,
-        "builddir":create_dir( "build",**kwargs ),
-        "prefixdir":os.getenv( dir_variable(package,dirtype) )
-    }
-    res : Optional[str] = get_value_from_loaded(
-        ldd_script,[program,dirnames],**{ **kwargs,**output } )
-    success,failure = end_test_stage( success,failure,output,**kwargs )
-    return success,failure
-
 class RundataDict(TypedDict):
     programname : str
     testdir    : Optional[str]
@@ -171,7 +147,7 @@ def do_existence_test(
     if run_config.get("ldd"):
         tester_dirnames : DirNamesDict = get_tester_dirnames\
             (program,**{ **kwargs, 'noparse':run_config.get("dir")=="bin"} )
-        tester_dirnames["testdir"] = os.getenv( dir_variable(package,dirtype) )
+        #tester_dirnames["testdir"] = dir_variable(package,dirtype)
         tester_dirnames["prefixdir"] = tester_dirnames["builddir"]
         output = start_test_stage( "ldd",**{ **kwargs,"package":program } )
         res = get_value_from_loaded(
@@ -498,6 +474,7 @@ def test_definition_to_dict( test_type : str,test_definition : str,**kwargs : An
 # tester dirnames
 #
 def get_tester_dirnames( program : str,**kwargs ) -> DirNamesDict:
+    package : str = package_names( **kwargs )[0]
     if kwargs.get("noparse"):
         programname,programext = program,"bin"
     elif ( name_ext := re.search( r'^(.+)\.(.+)$',program ) ) is not None:
@@ -506,7 +483,7 @@ def get_tester_dirnames( program : str,**kwargs ) -> DirNamesDict:
     srcdir : str = os.getcwd()+"/"+programext
     dirnames : DirNamesDict = {
         "scriptsdir" : "mpmscripts", # VLE is this used? we have scripts dir in output
-        "testdir"    : kwargs.get("testdir",srcdir),
+        "testdir"    : dir_variable( package,kwargs.get("testdir","dir") ),
         "srcdir"     : srcdir,
         "builddir"   : create_dir( "build",**kwargs ),
         "rundir"     : kwargs.get("rundir","build"),
@@ -624,4 +601,28 @@ def add_grep_lines(
         echo_warning( f"Can not find grep file: {grepfile}",**kwargs )
         pass
     return success
+
+# ## VLE
+# ## this one doesn't seem to be used....
+# def do_ldd_test(
+#         title : str,
+#         fileargs : list[str,str,str],
+#         # package : str, dirtype : str, program : str,
+#         success : list[str],failure : list[str],**kwargs : Any,
+#         ) -> tuple[list[str],list[str]]:
+
+#     package,dirtype,program = fileargs
+#     program_clean : str = re.sub( '/','',program )
+#     output : OutputDict = \
+#         start_test_stage( f"{title}, ldd test", **{ **kwargs, "package":program_clean }, )
+#     dirnames : DirNamesDict = {
+#         "scriptsdir":output["logdir"],
+#         "srcdir":kwargs.get("startdir",".")+"/"+dirtype,
+#         "builddir":create_dir( "build",**kwargs ),
+#         "prefixdir":os.getenv( dir_variable(package,dirtype) )
+#     }
+#     res : Optional[str] = get_value_from_loaded(
+#         ldd_script,[program,dirnames],**{ **kwargs,**output } )
+#     success,failure = end_test_stage( success,failure,output,**kwargs )
+#     return success,failure
 

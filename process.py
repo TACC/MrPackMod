@@ -213,6 +213,8 @@ def modules_to_load( **kwargs : Any ) -> tuple[list[str],str]:
 ##
 def get_value_from_loaded( script_function : Callable[ list[str],tuple[str,str] ],
                            args : list[Any],**kwargs : Any ) -> Optional[str]:
+    trace_string( f"Calling script with args:\n{args}",**kwargs )
+
     # Generate the meat of the script
     mainscript,scripttitle = script_function(args,**kwargs)
     # title can contain path macros like TACC_PACKAGE_LIB
