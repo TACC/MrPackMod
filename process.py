@@ -245,26 +245,26 @@ def get_value_from_loaded( script_function : Callable[ list[str],tuple[str,str] 
 UNEXPECTED: {outputfilename} has no success/failure lines
     """
     with open(outputfilename,"r") as results:
+        returnvalue : str = "SUCCESS"
         for line in results:
             line = line.strip()
             # we want to catch the last line
             # but filter out time stamps
             if re.match( 'Finished',line): continue
-            returnvalue : str = line
             if fail := re.match( r'FAILURE[:\s]*(.*)',line ):
+                returnvalue = line
                 failmsg : str = fail.groups()[0]
-                print( f"""\
+                break
+            elif fine := re.match( r'SUCCESS[:\s]*(.*)',line ):
+                successmsg = fine.groups()[0] # this is discarded
+    if returnvalue.startswith("FAILURE"):
+        print( f"""\
 FAILURE: {scripttitle}; 
 failed with: {failmsg}
 see for details: {outputfilename}
-                """ )
-                return None
-            elif fine := re.match( r'SUCCESS[:\s]*(.*)',line ):
-                successmsg = fine.groups()[0] # this is discarded
-    print( f"""\
-SUCCEEDED: {scripttitle}
-    """.strip() ) # no newlines before/after
-    # see for details: {outputfilename}
+""" )
+    else:
+        print( f"SUCCEEDED: {scripttitle}" )
     return returnvalue
     
 def get_value_from_virgin( script_function : Callable[ list[str],tuple[str,str] ],

@@ -223,31 +223,29 @@ def do_cmake_test( test_definition: str, **kwargs: Any, ) -> tuple[list[str], li
     # Cmake & compile
     #
     tester_dirnames = get_tester_dirnames(file_to_test,**cmake_test_dict)
-    output : OutputDict = \
-        start_test_stage(
-            "cmake build and make",**{ **kwargs,"package":file_to_test } )
     res : Optional[str] = get_value_from_loaded(
         cmake_configure_script,
-        [ file_to_test,{ **tester_dirnames,'cmakeopts':cmakeopts} ],
-        **{ **cmake_test_dict,**output } )
-    ## **{ **kwargs, **output, 'pkgconfig':"yes", 'cmakeconfig':"yes",'scriptsdir':scriptsdir } )
-    failed : bool = ( res is not None ) and ( re.match( 'FAILURE',res ) is not None )
-    if not failed:
-        res = get_value_from_loaded(
+        [ file_to_test,tester_dirnames ],
+        **{ **cmake_test_dict,
+            'cmakeopts':cmakeopts,'pkgconfig':"yes", 'cmakeconfig':"yes" } )
+    if res.startswith("FAILURE"):
+        return re.sub( r'FAILURE:?\s*','',res )
+    res = get_value_from_loaded(
             cmake_build_script,[ file_to_test,tester_dirnames ],
-            **{ **kwargs,**output,'scriptsdir':scriptsdir } )
-        failed = ( res is not None ) and ( re.match( 'FAILURE',res ) is not None )
-    success,failure = end_test_stage( success,failure,output,**kwargs )
+        **cmake_test_dict ) #**{ **cmake_test_dict,**output } )
+    if res.startswith("FAILURE"):
+        return re.sub( r'FAILURE:?\s*','',res )
 
     #
     # Check library dependencies satisfied & run
     #
     executable_to_test : str = re.sub( r'\.[^\.]+$','',file_to_test )
-    output = start_test_stage( "ldd",**{ **kwargs,"package":executable_to_test } )
     res = get_value_from_loaded(
         ldd_script,[ executable_to_test,tester_dirnames ],
-        **{ **kwargs,**output,'scriptsdir':scriptsdir } )
-    success,failure = end_test_stage( success,failure,output,**kwargs )
+        **cmake_test_dict )
+    if res.startswith("FAILURE"):
+        return re.sub( r'FAILURE:?\s*','',res )
+    return "SUCCESS"
 
     #
     # Run
@@ -513,11 +511,9 @@ Module {name}/{version} not available
     if tests := kwargs.get( "CMAKETEST" ):
         for test in tests:
             if test_match( test,kwargs["match"],kwargs["filter"],**kwargs ):
-                success,failure = do_cmake_test( test,**kwargs )
-                for s in success:
-                    echo_string( f"    {s}",**kwargs, )
-                for f in failure:
-                    echo_string( f"    ERROR: {f}",**kwargs, )
+                res = do_cmake_test( test,**kwargs )
+                if not res.startswith("SUCCESS"):
+                    echo_string( f"ERROR: {res}",**kwargs, )
             else: report_skipped_test( test,**kwargs )
     #
     # make tests

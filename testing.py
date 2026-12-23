@@ -100,7 +100,6 @@ def end_test_stage(
     if ( loghandle := output.get("loghandle") ) is None:
         error_abort( "Need logfile handle",**kwargs )
     loghandle.close()
-    #close_logfile( output,**kwargs )
     # then analyze the now completed log file
     if ( logfile := output.get("logfile") ) is None:
         error_abort( "Need logfile name",**kwargs )
@@ -136,6 +135,8 @@ def success_failure_in_logfile(
     failure : list[str] = kwargs.get( "failure",[] )
     with open( logoutput,"r" ) as loglines:
         for line in loglines:
+            line = line.strip()
+            #print( f"logline: {line}" )
             if succ := re.match( r'SUCCESS:? (.*)$',line ):
                 msg : str = succ.groups()[0]
                 trace_string( msg,**kwargs )
