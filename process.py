@@ -245,7 +245,8 @@ def get_value_from_loaded( script_function : Callable[ list[str],tuple[str,str] 
 UNEXPECTED: {outputfilename} has no success/failure lines
     """
     with open(outputfilename,"r") as results:
-        returnvalue : str = "SUCCESS"
+        # default return string
+        returnvalue : str = f"SUCCEEDED {scripttitle}"
         for line in results:
             line = line.strip()
             # we want to catch the last line
@@ -257,6 +258,8 @@ UNEXPECTED: {outputfilename} has no success/failure lines
                 break
             elif fine := re.match( r'SUCCESS[:\s]*(.*)',line ):
                 successmsg = fine.groups()[0] # this is discarded
+                returnvalue = f"SUCCEEDED {scripttitle} with: {successmsg}"
+            else: returnvalue = line
     if returnvalue.startswith("FAILURE"):
         print( f"""\
 FAILURE: {scripttitle}; 
@@ -264,7 +267,7 @@ failed with: {failmsg}
 see for details: {outputfilename}
 """ )
     else:
-        print( f"SUCCEEDED: {scripttitle}" )
+        print(returnvalue)
     return returnvalue
     
 def get_value_from_virgin( script_function : Callable[ list[str],tuple[str,str] ],

@@ -219,7 +219,7 @@ def get_module_version( pkg : str,**kwargs : Any ) -> str:
     # this happens in "dependency_clauses"
     if ( version := get_value_from_loaded( module_version_script,[pkg],**kwargs, ) ) \
        is not None:
-        return version
+        return version[0]
     else: return ""
 
 ##
