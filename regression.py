@@ -136,12 +136,11 @@ def do_existence_test(
         run_config["package"],run_config["dirtype"],\
         run_config["grep"],run_config["executable"]
     fileargs : list[str] = [ package,dirtype,file_to_test,"",executable ] # grep,executable
-    output : OutputDict = \
-        start_test_stage( f"{testtitle}, existence test",**{ **kwargs,**run_config } )
-    retval : Optional[str] = get_value_from_loaded(
+    res : str = get_value_from_loaded(
         file_to_exist_script,fileargs,
-        **{ **existence_test_dict,**output } )
-    success,failure = end_test_stage( success,failure,output,**kwargs )
+        **existence_test_dict ) 
+    if res.startswith("FAILURE"):
+        return re.sub( r'FAILURE:?\s*','',res )
 
     #
     # ldd
@@ -150,12 +149,13 @@ def do_existence_test(
         tester_dirnames : DirNamesDict = get_tester_dirnames\
             (file_to_test,
              **existence_test_dict )
-        output = start_test_stage( "ldd",**{ **kwargs,"package":file_to_test } )
         res = get_value_from_loaded(
             ldd_script,[ file_to_test,tester_dirnames ],
-            **{ **existence_test_dict,**output } )
-        success,failure = end_test_stage( success,failure,output,**kwargs )
+            **existence_test_dict )
+        if res.startswith("FAILURE"):
+            return re.sub( r'FAILURE:?\s*','',res )
 
+    return "SUCCESS"
     if False:
         scriptsdirlocal = scriptsdir_local(**configuration)
         dirnames : DirNamesDict = {
@@ -223,7 +223,7 @@ def do_cmake_test( test_definition: str, **kwargs: Any, ) -> tuple[list[str], li
     # Cmake & compile
     #
     tester_dirnames = get_tester_dirnames(file_to_test,**cmake_test_dict)
-    res : Optional[str] = get_value_from_loaded(
+    res : str = get_value_from_loaded(
         cmake_configure_script,
         [ file_to_test,tester_dirnames ],
         **{ **cmake_test_dict,
@@ -499,11 +499,9 @@ Module {name}/{version} not available
     if tests := kwargs.get( "EXISTENCETEST" ):
         for test in tests:
             if test_match( test,kwargs["match"],kwargs["filter"],**kwargs ):
-                success,failure = do_existence_test( test,**kwargs )
-                for s in success:
-                    echo_string( f"    {s}",**kwargs, )
-                for f in failure:
-                    echo_string( f"    ERROR: {f}",**kwargs, )
+                res = do_existence_test( test,**kwargs )
+                if not res.startswith("SUCCESS"):
+                    echo_string( f"ERROR: {res}",**kwargs, )
             else: report_skipped_test( test,**kwargs )
     #
     # cmake tests

@@ -212,7 +212,7 @@ def modules_to_load( **kwargs : Any ) -> tuple[list[str],str]:
 ## return: value, or FAILURE string
 ##
 def get_value_from_loaded( script_function : Callable[ list[str],tuple[str,str] ],
-                           args : list[Any],**kwargs : Any ) -> Optional[str]:
+                           args : list[Any],**kwargs : Any ) -> str:
     trace_string( f"Calling script with args:\n{args}",**kwargs )
 
     # Generate the meat of the script
