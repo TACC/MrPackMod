@@ -203,7 +203,8 @@ def do_run_test( title : str,
             print( f"Comparing output={outputval} against {testvalue}" )
     return success,failure
 
-def do_cmake_test( test_definition: str, **kwargs: Any, ) -> tuple[list[str], list[str]]:
+def do_cmake_test( test_definition: str, **kwargs: dict[str,Any], ) \
+    -> tuple[list[str], list[str]]:
 
     # convert definition option to dict
     run_config : dict = test_definition_to_dict( "cmake",test_definition,**kwargs )
@@ -295,60 +296,28 @@ def do_cmakevar_test( test_definition: str, **kwargs: Any, ) -> tuple[list[str],
 
     return success,failure
 
-def do_make_test(
-        test_definition: str,**kwargs: Any, ) -> tuple[list[str], list[str]]:
+def do_make_test( test_definition: str,**kwargs: dict[str,Any], ) \
+    -> tuple[list[str], list[str]]:
 
     run_config : dict = test_definition_to_dict( "make",test_definition,**kwargs )
     testtitle : str = run_config["testtitle"]
     file_to_test : str = run_config["file_to_test"]
     scriptsdir : str = kwargs.get("startdir")+"/mpmscripts_"+file_to_test
     tester_dirnames = get_tester_dirnames(file_to_test,**kwargs)
+
     success : list[str] = []; failure : list[str] = []
+    make_test_dict : dict[str,Any] = \
+        { **kwargs,**run_config,'test_in_pkg_dir':False,'scriptsdir':scriptsdir }
 
     #
     # Make compilation
     #
-    output : OutputDict = \
-        start_test_stage( "make compile",**{ **kwargs,"package":file_to_test, } )
-    res : Optional[str] = get_value_from_loaded(
+    res : str = get_value_from_loaded(
         make_build_script,[file_to_test,tester_dirnames],
-        **{ **kwargs,**output,'scriptsdir':scriptsdir } )
-    success,failure = end_test_stage( success,failure,output,**kwargs )
-    return success,failure
-
-    #
-    # execution
-    #
-    output = start_test_stage( "exec",**{ **kwargs,"package":name,"installing":False, } )
-    # are library dependencies satisfied
-    process_execute( f"ldd {name}",**kwargs,**output )
-    # run!
-    if do_run:
-        process_execute( f"./{name}",**kwargs,**output )
-    success,failure = end_test_stage( success,failure,output,**kwargs )
-
-    return success,failure
-
-def do_make_test(
-        test_definition: str,**kwargs: Any, ) -> tuple[list[str], list[str]]:
-
-    run_config   : dict = test_definition_to_dict( "make",test_definition,**kwargs )
-    testtitle    : str = run_config["testtitle"]
-    file_to_test : str = run_config["file_to_test"]
-    scriptsdir   : str = kwargs.get("startdir")+"/mpmscripts_"+file_to_test
-    tester_dirnames = get_tester_dirnames(file_to_test,**kwargs)
-    success : list[str] = []; failure : list[str] = []
-
-    #
-    # Make compilation
-    #
-    output : OutputDict = \
-        start_test_stage( "make compile",**{ **kwargs,"package":file_to_test, } )
-    res : Optional[str] = get_value_from_loaded(
-        make_build_script,[file_to_test,tester_dirnames],
-        **{ **kwargs,**output,'scriptsdir':scriptsdir } )
-    success,failure = end_test_stage( success,failure,output,**kwargs )
-    return success,failure
+        **make_test_dict )
+    if res.startswith("FAILURE"):
+        return re.sub( r'FAILURE:?\s*','',res )
+    return f"SUCCESS {testtitle}"
 
     #
     # execution
@@ -519,11 +488,9 @@ Module {name}/{version} not available
     if tests := kwargs.get( "MAKETEST" ):
         for test in tests:
             if test_match( test,kwargs["match"],kwargs["filter"],**kwargs ):
-                success,failure = do_make_test( test,**kwargs )
-                for s in success:
-                    echo_string( f"    {s}",**kwargs, )
-                for f in failure:
-                    echo_string( f"    ERROR: {f}",**kwargs, )
+                res = do_make_test( test,**kwargs )
+                if not res.startswith("SUCCESS"):
+                    echo_string( f"ERROR: {res}",**kwargs, )
             else: report_skipped_test( test,**kwargs )
     #
     # run tests

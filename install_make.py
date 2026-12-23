@@ -18,7 +18,7 @@ from MrPackMod.testing import start_test_stage,end_test_stage,\
 
 def make_build_script( dirnamesl : tuple[str,DirNamesDict],**kwargs : Any ) -> tuple[str,str]:
     program,dirnames = dirnamesl
-    # srcdir,builddir,prefixdir = cmakedirs
+    program = re.sub( r'\..*','',program )
     srcdir = dirnames["srcdir"]
     # flags and options
     jcount          : str = kwargs.get("jcount","6")
@@ -26,7 +26,13 @@ def make_build_script( dirnamesl : tuple[str,DirNamesDict],**kwargs : Any ) -> t
     makebuildtarget : str = kwargs.get("makebuildtarget","")
 
     script : str = f"""
+builddir={srcdir}/build_{program}
+echo "Doing make build in: ${{builddir}}"
+rm -rf ${{builddir}}
+mkdir  ${{builddir}}
+cd     ${{builddir}}
 make -f {srcdir}/Makefile SRCDIR={srcdir} PROJECTNAME={program} {program}
+report_success_failure "make {program}" "make {program}"
     """
     return script,"Make compilation"
 

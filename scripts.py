@@ -113,7 +113,7 @@ echo "Adding LD_LIBRARY_PATH: {ldlibpath}"
 export LD_LIBRARY_PATH=${{LD_LIBRARY_PATH}}:{ldlibpath}
 """
     loadscript += f"""
-echo "Module listing:"
+echo -e "\nModule listing:"
 modulelonglist
 """
     return loadscript,title
