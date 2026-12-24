@@ -13,8 +13,7 @@ from MrPackMod.basics  import remove_macros,trace_string,\
 from MrPackMod.names   import get_dir_names,srcdir_name,DirNamesDict
 from MrPackMod.process import get_value_from_loaded
 from MrPackMod.scripts import nonzero_exports
-from MrPackMod.testing import start_test_stage,end_test_stage,\
-    test_proper_prerequisites,OutputDict
+from MrPackMod.testing import start_test_stage,end_test_stage
 
 def make_build_script( dirnamesl : tuple[str,DirNamesDict],**kwargs : Any ) -> tuple[str,str]:
     program,dirnames = dirnamesl
@@ -55,16 +54,6 @@ echo "Doing premake=<<{premake}>> in $(pwd)"
 report_success_failure "premake succeeded" "premake failed"
         """
     return script,"Make setup"
-
-# def make_configure( **kwargs : Any ) -> Optional[str]:
-#     output : OutputDict = \
-#         start_test_stage(
-#             "configure", **kwargs )
-#     #**{ **kwargs,"title":"make configure", } )
-#     retval : Optional[str] = get_value_from_loaded(
-#         make_configure_script,[],**kwargs,**output )
-#     success,failure = end_test_stage( [],[],output,**kwargs )
-#     return retval
 
 def make_build_install_script( pmakedirs : tuple[str,DirNamesDict],
                        **kwargs : dict[str,Any] ) -> tuple[str,str]:

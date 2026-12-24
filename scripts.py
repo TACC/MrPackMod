@@ -135,7 +135,7 @@ def module_and_version_to_load( modver : str,**kwargs ) -> tuple[str,str,str]:
             return module,"",""
 
 #
-# This gets called only from the `test' action
+# This gets called only from the `test_proper_prerequisites' action
 #
 def modules_proper_script( moduleslist : list[str],**kwargs : Any ) -> tuple[str,str]:
     modulestring : str = ','.join(moduleslist)
@@ -156,7 +156,10 @@ echo "Now testing properness of {moduleslist}"
 modulecommand "load {modver}" "load {modver}"
 {onemodulescript}
         """
-    script += f"\necho End of module proper testing\n"
+    script += f"""
+echo "End of module proper testing"
+echo "SUCCESS: all modules proper"
+"""
     return script,title
 
 #

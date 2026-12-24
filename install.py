@@ -19,6 +19,10 @@ from MrPackMod.process import get_value_from_loaded
 from MrPackMod.testing import start_test_stage,end_test_stage,OutputDict,\
     test_proper_prerequisites
 
+##
+## These scripts are not used here,
+## but now they can be import from install.py
+##
 from MrPackMod.install_cmake     import cmake_configure_script,cmake_build_script
 from MrPackMod.install_autotools import autotools_configure_script,autotools_build_script
 from MrPackMod.install_meson     import meson_configure_script,meson_build_script
@@ -171,15 +175,19 @@ def public_module( **kwargs: Any ) -> None:
     trace_string( f"Chmod rx modulefilepath={modulefilepath}",**kwargs )
     recursive_rx(modulefilepath)
 
-def general_configure( system : str,script : Any,**kwargs: Any ) -> Optional[str]:
+##
+## This calls all but the petsc install scripts;
+## return is a value, or SUCESS or FAILURE
+##
+def general_configure( system : str,script : Any,**kwargs: Any ) -> str:
     if re.match( "FAILURE", ( properness := test_proper_prerequisites( **kwargs ) ) ):
         error_abort( f"Can not configure due to:\n{properness}",**kwargs )
-    output : OutputDict = \
-        start_test_stage( f"{system} configure",**kwargs, )
-    retval : Optional[str] = get_value_from_loaded(
+    # output : OutputDict = \
+    #     start_test_stage( f"{system} configure",**kwargs, )
+    retval : str = get_value_from_loaded(
         script,[ "",get_dir_names(**kwargs) ],
-        **{ **kwargs,**output, } )
-    success,failure = end_test_stage( [],[],output,**kwargs )
+        **kwargs )
+    # success,failure = end_test_stage( [],[],output,**kwargs )
     return retval
 
 def general_build( system : str,script : Any,**kwargs: Any ) -> Optional[str]:

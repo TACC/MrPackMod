@@ -8,7 +8,8 @@ from MrPackMod.basics     import echo_string,trace_string,echo_warning,\
     nonnull,nonzero_keyword,isnull,\
     clean_title,ensure_dir
 from MrPackMod.modulefile import module_loaded_script
-from MrPackMod.names      import srcdir_name,scriptsdir_name,family_names,package_names,\
+from MrPackMod.names      import srcdir_name,scriptsdir_name,scriptsdir_local,\
+    family_names,package_names,\
     logfile_name,package_prerequisites,package_prerequisite_modulenames
 from MrPackMod.process    import get_value_from_loaded,get_value_from_virgin
 # process_execute, process_initiate, process_terminate
@@ -28,7 +29,10 @@ def test_prerequisites_loaded( **kwargs : dict[str,Any] ) -> str:
     else:
         return f"SUCCESS: All prerequisite modules loaded"
 
-def test_proper_prerequisites( **kwargs : Any ) -> str: # do_config_tests
+def test_proper_prerequisites( **kwargs : dict[str,Any] ) -> str:
+    scriptsdirlocal : str = scriptsdir_local(**kwargs)
+    scriptsdir      : str = kwargs.get("startdir")+f"/{scriptsdirlocal}_modules"
+
     allgood : bool = True
     moduleslist  : list[str] = package_prerequisites( **kwargs )
     trace_string( f"Testing proper prerequisites for: {moduleslist}",**kwargs )
@@ -36,15 +40,10 @@ def test_proper_prerequisites( **kwargs : Any ) -> str: # do_config_tests
         return "SUCCESS: no modules to be tested"
     success : list[str] = []; failure : list[str] = []
     for module in moduleslist:
-        output : OutputDict  = \
-            start_test_stage(
-                f"moduleconfig {module}",
-                **{ **kwargs, "terminal":"suppress" }
-                )
-        retval : str = get_value_from_virgin(
-            modules_proper_script,[module],**{ **kwargs,**output } )
-        success,failure = end_test_stage( success,failure,output,**kwargs )
-        # success += msuccess; failure += mfailure
+        res : str = get_value_from_virgin(
+            modules_proper_script,[module],**{ **kwargs,'scriptsdir':scriptsdir } )
+        if res.startswith("FAILURE"):
+            failure.append([res])
     for s in success:
         echo_string(s,**kwargs)
     for f in failure:

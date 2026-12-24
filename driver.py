@@ -111,9 +111,11 @@ def mpm( parser: argparse.ArgumentParser, **actionsdict: dict[str,list[str]] ) -
             parser.print_help(); sys.exit(0)
         elif action=="config":
             sys.exit(0)
-        mpm_action( action,arguments,**{ **configuration,**actionsdict } )
+        returnvalue : str = mpm_action( action,arguments,**{ **configuration,**actionsdict } )
+        if returnvalue.startswith("FAILURE"):
+            return returnvalue
 
-def mpm_action( action : str,arguments,**configuration ) -> bool:
+def mpm_action( action : str,arguments,**configuration ) -> str:
     # what are the possible actions
     file_actions    : list[str] = configuration.get( "file_actions",[] ) 
     build_actions   : list[str] = configuration.get( "build_actions",[] )
@@ -122,7 +124,7 @@ def mpm_action( action : str,arguments,**configuration ) -> bool:
     package_actions : list[str] = configuration.get( "package_actions",[] )
     utility_actions : list[str] = configuration.get( "utility_actions",[] )
     
-    returncode : bool = True
+    returncode : str = "SUCCESS"
     # informative
     if action=="actions":
         print( f"""\
@@ -178,7 +180,7 @@ utility_actions : {utility_actions}
             returncode = mpm_action(
                 a,arguments,**{ **configuration,'prelimtesting':prelimtesting } )
             prelimtesting = False
-            if not returncode:
+            if returncode.startswith("FAILURE"):
                 print( """\nInstallation aborted\n""",file=sys.stderr )
                 break
     elif action=="prerequisitesinstall":
@@ -201,17 +203,16 @@ utility_actions : {utility_actions}
         success : list[str] = []
         failure : list[str] = []
         if action=="configure":
-            returncode = configure_action( **{ **configuration,**install_options } ) \
-                is not None
+            returncode = configure_action( **{ **configuration,**install_options } )
         elif action=="build":
-            returncode = build_action( **{ **configuration,**install_options } ) \
-                is not None
-            if not returncode: return False
-            install_options["moduleloadstrategy"] = ModuleLoadStrategy.none
-            if install.needs_post_install(
-                    **{ **configuration,**install_options} ):
-                install.post_install_actions(
-                    **{ **configuration,**install_options} )
+            returncode = build_action( **{ **configuration,**install_options } )
+            if not returncode.startswith("FAILURE"):
+                install_options["moduleloadstrategy"] = ModuleLoadStrategy.none
+                if install.needs_post_install(
+                        **{ **configuration,**install_options} ):
+                    ## VLE check if this is indeed a result string
+                    returncode = install.post_install_actions(
+                        **{ **configuration,**install_options} )
         elif action=="public":
             install_options["moduleloadstrategy"] = ModuleLoadStrategy.package
             install.public_installation( 
@@ -276,7 +277,8 @@ def file_action( action : str,**kwargs : dict[str,Any] ) -> None:
         download.clone_or_pull( **{ **kwargs,'gitaction':action } )
     else: error_abort( f"Unimplemented file action: {action}",**kwargs )
 
-def package_action( action : str,**kwargs : dict[str,Any] ) -> None:
+def package_action( action : str,**kwargs : dict[str,Any] ) -> str:
+    returncode : str = "SUCCESS: action {action} succeeded"
     if action=="package":
         print( kwargs.get("PACKAGE","PACKAGE variable not set") )
     elif action=="version":
@@ -296,10 +298,9 @@ def package_action( action : str,**kwargs : dict[str,Any] ) -> None:
             "moduleloadstrategy":ModuleLoadStrategy.none,
             "scriptsdir":kwargs.get("startdir",".")+f"/{scriptsdirlocal}_test",
         }
-        abort_on_failure_result(
-            test_proper_prerequisites(
-                installing=False,**{ **kwargs,**install_options } ),
-            **kwargs )
+        returncode = test_proper_prerequisites(
+            installing=False,**{ **kwargs,**install_options } )
+        print( f"Test action result: {returncode}" )
     elif action=="configurelog":
         logfile = info.configurelog_name( **kwargs, )
         print( logfile )
@@ -311,7 +312,9 @@ def package_action( action : str,**kwargs : dict[str,Any] ) -> None:
         print( names.builddir_name(**kwargs) )
     elif action=="prefixdir":
         print( names.prefixdir_name(**kwargs) )
-    else: error_abort( f"Unimplemented package action: {action}",**kwargs )
+    else:
+        error_abort( f"Unimplemented package action: {action}",**kwargs )
+    return returncode
 
 def configure_action( **kwargs : Any ) -> Optional[str]:
     if ( system := kwargs.get("BUILDSYSTEM") ) is None:

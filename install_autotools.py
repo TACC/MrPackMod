@@ -13,8 +13,7 @@ from MrPackMod.basics  import trace_string,\
 from MrPackMod.names   import get_dir_names,srcdir_name,DirNamesDict
 from MrPackMod.process import get_value_from_loaded
 from MrPackMod.scripts import nonzero_exports
-from MrPackMod.testing import start_test_stage,end_test_stage,\
-    test_proper_prerequisites,OutputDict
+from MrPackMod.testing import start_test_stage,end_test_stage
 
 def autotools_configure_script( pmakedirs : tuple[str,dict[str,Any]],**kwargs : dict[str,Any] ) \
     -> tuple[str,str]:
@@ -123,21 +122,3 @@ echo "SUCCESS: autotools build succeeded"
 
     return script,"Autotools make and install"
 
-# def autotools_configure( **kwargs : Any ) -> Optional[str]:
-#     output : OutputDict = start_test_stage( "configure",**kwargs )
-#     retval : Optional[str] = get_value_from_loaded(
-#         autotools_configure_script,[ "",get_dir_names(**kwargs) ],
-#         **{ **kwargs,**output, } )
-#     success,failure = end_test_stage( [],[],output,**kwargs )
-#     return retval
-
-# def autotools_build( **kwargs : Any ) ->Optional[str]:
-#     if nonzero_keyword("noinstall",**kwargs):
-#         return "No installation needed"
-#     output : OutputDict = \
-#         start_test_stage( "build",**kwargs )
-#     retval : Optional[str] = get_value_from_loaded(
-#         autotools_build_script,[ "",get_dir_names(**kwargs) ],
-#         **{ **kwargs,**output, } )
-#     success,failure = end_test_stage( [],[],output,**kwargs )
-#     return retval

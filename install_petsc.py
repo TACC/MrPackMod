@@ -13,8 +13,7 @@ from MrPackMod.basics  import trace_string,\
 from MrPackMod.names   import get_dir_names,srcdir_name,DirNamesDict
 from MrPackMod.process import get_value_from_loaded
 from MrPackMod.scripts import nonzero_exports
-from MrPackMod.testing import start_test_stage,end_test_stage,\
-    test_proper_prerequisites,OutputDict
+from MrPackMod.testing import start_test_stage,end_test_stage
 
 def petsc_configure_script( pdirs : tuple[str,DirNamesDict],**kwargs : Any ) -> tuple[str,str]:
     program,dirnames = pdirs # pcmakedirs[0]; cmakedirs = pcmakedirs[1:]

@@ -13,8 +13,7 @@ from MrPackMod.basics  import trace_string,error_abort,nonnull,nonzero_keyword,\
 from MrPackMod.names   import get_dir_names,srcdir_name,DirNamesDict
 from MrPackMod.process import get_value_from_loaded
 from MrPackMod.scripts import nonzero_exports,nonzero_unsets
-from MrPackMod.testing import start_test_stage,end_test_stage,\
-    test_proper_prerequisites,OutputDict
+from MrPackMod.testing import start_test_stage,end_test_stage
 
 def cmake_configure_script( pcmakedirs : tuple[str,dict[str,Any]],
                             **kwargs : Any ) -> tuple[str,str]:
@@ -212,24 +211,3 @@ fi
 """
     return prescript
 
-# def cmake_configure( **kwargs: Any ) -> Optional[str]:
-#     if re.match( "FAILURE", ( properness := test_proper_prerequisites( **kwargs ) ) ):
-#         error_abort( f"Can not configure due to:\n{properness}",**kwargs )
-#     output : OutputDict = \
-#         start_test_stage( "cmake configure",**kwargs, )
-#     retval : Optional[str] = get_value_from_loaded(
-#         cmake_configure_script,[ "",get_dir_names(**kwargs) ],
-#         **{ **kwargs,**output, } )
-#     success,failure = end_test_stage( [],[],output,**kwargs )
-#     return retval
-
-# def cmake_build( **kwargs: Any ) -> Optional[str]:
-#     if nonzero_keyword("noinstall",**kwargs):
-#         return "No installation needed"
-#     output : OutputDict = \
-#         start_test_stage( "cmake build",**kwargs, )
-#     retval : Optional[str] = get_value_from_loaded(
-#         cmake_build_script,[ "",get_dir_names(**kwargs) ],
-#         **{ **kwargs,**output, } )
-#     success,failure = end_test_stage( [],[],output,**kwargs )
-#     return retval
