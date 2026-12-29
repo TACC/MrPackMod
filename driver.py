@@ -105,8 +105,7 @@ def mpm( parser: argparse.ArgumentParser, **actionsdict: dict[str,list[str]] ) -
     for arg,val in [ ["jcount",jcount], ["tracing",tracing], ["dependencies",dependencies], ]:
         configuration[arg] = val
     for action in actions:
-        if tracing:
-            print( f"Action: {action}" )
+        trace_string( f"Action: {action}",**configuration )
         if action=="help":
             parser.print_help(); sys.exit(0)
         elif action=="config":

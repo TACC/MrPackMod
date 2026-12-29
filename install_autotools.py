@@ -15,8 +15,8 @@ from MrPackMod.process import get_value_from_loaded
 from MrPackMod.scripts import nonzero_exports
 from MrPackMod.testing import start_test_stage,end_test_stage
 
-def autotools_configure_script( pmakedirs : tuple[str,dict[str,Any]],**kwargs : dict[str,Any] ) \
-    -> tuple[str,str]:
+def autotools_configure_script( pmakedirs : tuple[str,dict[str,Any]],
+                                **kwargs : dict[str,Any] ) -> tuple[str,str]:
     program,dirnames = pmakedirs # pcmakedirs[0]; cmakedirs = pcmakedirs[1:]
     srcdir    : str = dirnames["srcdir"]
     prefixdir : str = dirnames["prefixdir"]
@@ -42,7 +42,9 @@ def autotools_configure_script( pmakedirs : tuple[str,dict[str,Any]],**kwargs : 
     else: flags = ""
     configurescript : str = f"""
 ./configure {prefixoption}={prefixdir} --libdir={prefixdir}/lib {flags}
-echo "SUCCESS: autotools configure succeeded"
+report_success_failure \
+    "autotools configure succeeded" \
+    "autotools configure failed; see ${{PWD}}/config.log"
     """
     return setup_script+configsetupscript+configurescript,"Autotools configuring"
 

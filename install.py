@@ -65,6 +65,30 @@ cd {srcdir}
 cp -r {cptoinstall} {prefixdir}
 report_success_failure "copy succeeded" "copy failed"
         """
+    ##
+    ## Tricky! In p4est there is both lib/lib64
+    ## but the pc files refer to the lib director,
+    ## while the lib files are in lib64.
+    ## Hence: first cp lib64/*.lib to lib/ then link the two together
+    ##
+    if ( cplibib := nonzero_keyword("CPLIB64toLIB",**kwargs) ) is not None:
+        trace_string( "Copying lib64 to lib",**kwargs )
+        script += f"""
+echo "Copying lib64 to lib"
+cd {prefixdir}
+cp -r lib64/* lib/
+"""
+    if ( linkliblib := nonzero_keyword( "LINKLIBtoLIB64",**kwargs ) ) is not None:
+        trace_string( "Linking lib to lib64",**kwargs )
+        script += f"""
+echo "Linking lib to lib64, any previous lib64 is first erased"
+cd {prefixdir}
+rm -rf lib64
+ln -s lib lib64
+"""
+    ##
+    ## linking lib64 to lib is needed for netcdf
+    ##
     if ( linkliblib := nonzero_keyword( "LINKLIB64toLIB",**kwargs ) ) is not None:
         trace_string( "Linking lib64 to lib",**kwargs )
         script += f"""
@@ -72,13 +96,6 @@ echo "Linking lib64 to lib, any previous lib is first erased"
 cd {prefixdir}
 rm -rf lib
 ln -s lib64 lib
-"""
-    if ( cplibib := nonzero_keyword("CPLIBtoLIB64",**kwargs) ) is not None:
-        trace_string( "Copying lib to lib64",**kwargs )
-        script += f"""
-echo "Copying lib to lib64"
-cd {prefixdir}
-cp -r lib/* lib64/
 """
 
     if ( postinstall := nonzero_keyword("POSTINSTALL",**kwargs) ) is not None:

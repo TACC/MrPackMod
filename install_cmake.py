@@ -55,11 +55,11 @@ echo " .. cmake cmdline=$cmdline" \
 eval $cmdline
 report_success_failure "configure succeeded" "cmake failed"
 """
-    if ( grep := dirnames.get("grep") ) is not None:
-        script += f"""
-cd {builddir}
+#     if ( grep := dirnames.get("grep") ) is not None:
+#         script += f"""
+# cd {builddir}
 
-"""
+# """
 
     ## maybe only in the log file? script += configure_postreport( dirnames,**kwargs )
     script = script.replace( r'^ +-D(.*)$',r'  -D \1\\\n' )

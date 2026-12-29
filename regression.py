@@ -127,7 +127,9 @@ def do_existence_test(
 
     run_config["chdir"]   = create_dir( "build",**kwargs ) ## ??
     existence_test_dict : dict[str,Any] = \
-        { **kwargs,**run_config,'test_in_pkg_dir':True,'scriptsdir':scriptsdir }
+        { **kwargs,**run_config,'test_in_pkg_dir':True,
+          'noparse':True, # take the program name literally, do split as file with extension
+          'scriptsdir':scriptsdir }
 
     #
     # existence
@@ -137,8 +139,7 @@ def do_existence_test(
         run_config["grep"],run_config["executable"]
     fileargs : list[str] = [ package,dirtype,file_to_test,"",executable ] # grep,executable
     res : str = get_value_from_loaded(
-        file_to_exist_script,fileargs,
-        **existence_test_dict ) 
+        file_to_exist_script,fileargs,**existence_test_dict ) 
     if res.startswith("FAILURE"):
         return re.sub( r'FAILURE:?\s*','',res )
 
@@ -147,11 +148,9 @@ def do_existence_test(
     #
     if run_config.get("ldd"):
         tester_dirnames : DirNamesDict = get_tester_dirnames\
-            (file_to_test,
-             **existence_test_dict )
+            (file_to_test,**existence_test_dict )
         res = get_value_from_loaded(
-            ldd_script,[ file_to_test,tester_dirnames ],
-            **existence_test_dict )
+            ldd_script,[ file_to_test,tester_dirnames ],**existence_test_dict )
         if res.startswith("FAILURE"):
             return re.sub( r'FAILURE:?\s*','',res )
 
@@ -416,7 +415,7 @@ def test_definition_to_dict( test_type : str,test_definition : str,**kwargs : An
 #
 # tester dirnames
 #
-def get_tester_dirnames( program : str,**kwargs ) -> DirNamesDict:
+def get_tester_dirnames( program : str,**kwargs : dict[str,Any] ) -> DirNamesDict:
     package : str = package_names( **kwargs )[0]
     if kwargs.get("noparse"):
         programname,programext = program,"bin"

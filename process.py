@@ -266,7 +266,9 @@ FAILURE: {scripttitle};
 failed with: {failmsg}
 see for details: {outputfilename}
 """ )
-    else:
+    # Filter out "end of cmake build" and such;
+    # anything of value is returned as return value.
+    elif returnvalue.startswith("SUCC"):
         print(returnvalue)
     return returnvalue
     
