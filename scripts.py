@@ -46,12 +46,23 @@ def export_compilers_script( dummy : list[str],**kwargs: Any ) -> tuple[str,str]
         script += f"""
 echo Export {key}={val}
 export {key}={val}
+which {val}
+report_success_failure "found compiler {val}" "could not find compiler {val}"
 whichcomp=$( which {val} )
-if [ $? -gt 0 ] ; then
-  echo FAILURE: could not determine {val} && exit 1
-fi
 echo where {val}=${{whichcomp}}
             """
+    if kwargs.get("COMPILER") in [ "gcc", "nvidia", ]:
+        script += f"""
+echo -e "\nFinding basic compilers:"
+echo " .. cc1 from: gcc -print-prog-name=cc1"
+cc1=$( gcc -print-prog-name=cc1 )
+echo "cc1 = ${{cc1}}"
+ldd ${{cc1}}
+echo " .. cc1plus from: gcc -print-prog-name=cc1plus"
+ccp=$( gcc -print-prog-name=cc1plus )
+echo "cc1plus = ${{ccp}}"
+ldd ${{ccp}}
+"""
     return script,"Export compiler settings"
 
 def load_compiler_and_mpi_and_modules_script( modulestoload : list[str],**kwargs: Any ) -> tuple[str,str]:
@@ -103,13 +114,14 @@ modulecommand "load blas" "load {blas}"
         else: error_abort( "No mpi defined",**kwargs )
     if nonnull( modulestoload ) and zero_keyword( "skipmodules",**kwargs ) \
        and zero_keyword("NOMODULE",**kwargs) :
-        scr,tit = modules_load_script( modulestoload,**kwargs )
+        scr,_ = modules_load_script( modulestoload,**kwargs )
         loadscript += scr
     else:
         trace_string( "Not loading any modules",**kwargs )
     if ldlibpath := kwargs.get("LD_LIBRARY_PATH"):
+        trace_string( f"Adding LD_LIBRARY_PATH from keywords: {ldlibpath}",**kwargs )
         loadscript += f"""
-echo "Adding LD_LIBRARY_PATH: {ldlibpath}"
+echo -e "\nAdding LD_LIBRARY_PATH from keywords: {ldlibpath}"
 export LD_LIBRARY_PATH=${{LD_LIBRARY_PATH}}:{ldlibpath}
 """
     loadscript += f"""
